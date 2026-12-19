@@ -5,7 +5,8 @@ import { Resend } from 'resend';
 
 // Formulaire de contact de la homepage (pop-up) : envoie le message par email via Resend.
 // Expéditeur sur le domaine vérifié, « Répondre » renvoie directement vers le visiteur.
-const resend = new Resend(import.meta.env.RESEND_API_KEY);
+// Créé à la demande : sans clé, `new Resend()` plante dès le chargement de la fonction
+const API_KEY = import.meta.env.RESEND_API_KEY;
 const FROM = import.meta.env.CONTACT_FROM || 'Site guillaumebielli.fr <contact@guillaumebielli.fr>';
 const TO = import.meta.env.CONTACT_TO || 'guillaume.bielli@gmail.com';
 
@@ -38,8 +39,13 @@ export const POST: APIRoute = async ({ request }) => {
   if (message.length < 10) return json({ error: 'Votre message est un peu court.', field: 'message' }, 400);
   if (message.length > 5000) return json({ error: 'Votre message est trop long (5 000 caractères max).', field: 'message' }, 400);
 
+  if (!API_KEY) {
+    console.error('[contact] RESEND_API_KEY manquante');
+    return json({ error: "L'envoi n'est pas disponible pour le moment." }, 500);
+  }
+
   try {
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(API_KEY).emails.send({
       from: FROM,
       to: TO,
       replyTo: email,
