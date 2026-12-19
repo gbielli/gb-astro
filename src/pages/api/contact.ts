@@ -36,7 +36,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!firstName || firstName.length > 80) return json({ error: 'Indiquez votre prénom.', field: 'firstName' }, 400);
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'Cet email ne semble pas valide.', field: 'email' }, 400);
-  if (message.length < 10) return json({ error: 'Votre message est un peu court.', field: 'message' }, 400);
+  if (message.length < 2) return json({ error: 'Écrivez-moi un petit message.', field: 'message' }, 400);
   if (message.length > 5000) return json({ error: 'Votre message est trop long (5 000 caractères max).', field: 'message' }, 400);
 
   if (!API_KEY) {

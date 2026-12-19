@@ -28,7 +28,7 @@ const MAIL = 'guillaume.bielli@gmail.com';
         </label>
         <label class="hv2-field">
           <span class="hv2-field__label">Message</span>
-          <textarea name="message" rows="5" required minlength="10" maxlength="5000"
+          <textarea name="message" rows="5" required maxlength="5000"
             placeholder="Votre site, vos outils, ce qui vous pose problème…"></textarea>
         </label>
         <!-- Piège à robots : invisible pour les humains -->
@@ -342,7 +342,7 @@ const MAIL = 'guillaume.bielli@gmail.com';
       let error: [string, string] | null = null;
       if (!firstName) error = ['firstName', 'Indiquez votre prénom.'];
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error = ['email', 'Cet email ne semble pas valide.'];
-      else if (message.length < 10) error = ['message', 'Votre message est un peu court.'];
+      else if (message.length < 2) error = ['message', 'Écrivez-moi un petit message.'];
       if (error) {
         setInvalid(error[0]);
         status.textContent = error[1];
