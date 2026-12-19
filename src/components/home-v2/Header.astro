@@ -3,7 +3,7 @@ import WaveLogo from './WaveLogo.astro';
 
 const links = [
   { href: '/blog', label: 'Blog' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#contact', label: 'Contact', contact: true },
 ];
 ---
 
@@ -13,6 +13,6 @@ const links = [
     <span>Guillaume Bielli</span>
   </a>
   <nav class="flex gap-6 md:gap-10" aria-label="Navigation principale">
-    {links.map(({ href, label }) => <a href={href} class="hv2-label">{label}</a>)}
+    {links.map(({ href, label, contact }) => <a href={href} class="hv2-label" data-contact-open={contact ? '' : undefined}>{label}</a>)}
   </nav>
 </header>

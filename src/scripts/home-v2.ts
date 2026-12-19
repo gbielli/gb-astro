@@ -209,6 +209,8 @@ function initSmoothScroll() {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // Pop-up de contact ouverte : la page ne défile plus (voir ContactModal.astro)
+  window.addEventListener('hv2:scroll-lock', (e) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start()));
 }
 
 function initHomeV2() {

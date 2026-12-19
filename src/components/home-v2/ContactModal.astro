@@ -1,0 +1,384 @@
+---
+// Pop-up de contact : s'ouvre depuis tout élément [data-contact-open] (header, services, footer).
+// Envoi vers /api/contact (Resend). Sans JavaScript, ces liens restent des liens classiques.
+const MAIL = 'guillaume.bielli@gmail.com';
+---
+
+<dialog class="hv2-contact" aria-labelledby="hv2-contact-title" data-contact data-lenis-prevent>
+  <div class="hv2-contact__panel">
+    <button type="button" class="hv2-contact__close" aria-label="Fermer" data-contact-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+
+    <div data-contact-form-view>
+      <h2 id="hv2-contact-title" class="hv2-contact__title">
+        Parlons de<br /><span class="text-[var(--muted-light)]">votre projet.</span>
+      </h2>
+
+      <form class="hv2-contact__form" novalidate data-contact-form>
+        <label class="hv2-field">
+          <span class="hv2-field__label">Prénom</span>
+          <input name="firstName" type="text" autocomplete="given-name" required maxlength="80" />
+        </label>
+        <label class="hv2-field">
+          <span class="hv2-field__label">Email</span>
+          <input name="email" type="email" autocomplete="email" required maxlength="254" />
+        </label>
+        <label class="hv2-field">
+          <span class="hv2-field__label">Message</span>
+          <textarea name="message" rows="5" required minlength="10" maxlength="5000"
+            placeholder="Votre site, vos outils, ce qui vous pose problème…"></textarea>
+        </label>
+        <!-- Piège à robots : invisible pour les humains -->
+        <label class="hv2-contact__trap" aria-hidden="true">
+          Site web <input name="website" type="text" tabindex="-1" autocomplete="off" />
+        </label>
+
+        <p class="hv2-contact__status" role="status" aria-live="polite" data-contact-status></p>
+
+        <div class="hv2-contact__foot">
+          <button type="submit" class="hv2-action hv2-contact__submit" data-contact-submit>
+            <span class="hv2-subtitle">Envoyer</span>
+            <span class="hv2-action__circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+                <path d="M4 12h15M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </button>
+          <p class="hv2-contact__alt">
+            Ou directement&nbsp;: <a href={`mailto:${MAIL}`}>{MAIL}</a>
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <div class="hv2-contact__done" hidden data-contact-done>
+      <h2 class="hv2-contact__title">
+        Message envoyé.<br /><span class="text-[var(--muted-light)]">Merci <span data-contact-name></span>&nbsp;!</span>
+      </h2>
+      <p class="hv2-contact__done-text">Je reviens vers vous très vite, directement par email.</p>
+      <button type="button" class="hv2-contact__again" data-contact-close>Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .hv2-contact {
+    width: min(38rem, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: calc(100svh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: var(--chalk);
+    color: var(--ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 0.35s var(--ease-out),
+      translate 0.6s var(--ease-out),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+  .hv2-contact[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .hv2-contact[open] {
+      opacity: 0;
+      translate: 0 1.5rem;
+    }
+  }
+  .hv2-contact::backdrop {
+    background: rgb(10 10 10 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background-color 0.35s,
+      backdrop-filter 0.35s,
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+  .hv2-contact[open]::backdrop {
+    background: rgb(10 10 10 / 0.55);
+    backdrop-filter: blur(6px);
+  }
+  @starting-style {
+    .hv2-contact[open]::backdrop {
+      background: rgb(10 10 10 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+
+  .hv2-contact__panel {
+    position: relative;
+    padding: clamp(1.75rem, 5vw, 3.25rem);
+  }
+  .hv2-contact__close {
+    position: absolute;
+    top: clamp(0.9rem, 2.5vw, 1.4rem);
+    right: clamp(0.9rem, 2.5vw, 1.4rem);
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--rule-light);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .hv2-contact__close:hover {
+    background: var(--ink);
+    color: var(--chalk);
+  }
+  .hv2-contact__close svg {
+    width: 1rem;
+  }
+
+  .hv2-contact__title {
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .hv2-contact__form {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .hv2-field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .hv2-field__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-light);
+  }
+  .hv2-field input,
+  .hv2-field textarea {
+    width: 100%;
+    padding: 0.55rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule-light);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05rem;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.25s;
+  }
+  .hv2-field textarea {
+    min-height: 7.5rem;
+    line-height: 1.45;
+  }
+  .hv2-field textarea::placeholder {
+    color: #a5a5a5;
+  }
+  .hv2-field input:focus,
+  .hv2-field textarea:focus {
+    border-bottom-color: #2f5bff;
+  }
+  .hv2-field[data-invalid] input,
+  .hv2-field[data-invalid] textarea {
+    border-bottom-color: #e5484d;
+  }
+
+  .hv2-contact__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .hv2-contact__status {
+    min-height: 1.2em;
+    margin: -0.4rem 0 0;
+    font-size: 0.85rem;
+    color: #c2282d;
+  }
+
+  .hv2-contact__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+  .hv2-contact__submit {
+    --hv2-action-invert: var(--chalk);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .hv2-contact__submit .hv2-subtitle {
+    font-size: 1.35rem;
+  }
+  .hv2-contact__submit .hv2-action__circle {
+    width: 3.25rem;
+  }
+  .hv2-contact__submit[disabled] {
+    opacity: 0.45;
+    cursor: progress;
+  }
+  .hv2-contact__alt {
+    font-size: 0.82rem;
+    color: var(--muted-light);
+  }
+  .hv2-contact__alt a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hv2-contact__done-text {
+    margin: -0.75rem 0 2rem;
+    color: var(--muted-light);
+  }
+  .hv2-contact__again {
+    padding: 0.7rem 1.4rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--chalk);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hv2-contact,
+    .hv2-contact::backdrop {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-contact]');
+
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>('[data-contact-form]')!;
+    const formView = dialog.querySelector<HTMLElement>('[data-contact-form-view]')!;
+    const done = dialog.querySelector<HTMLElement>('[data-contact-done]')!;
+    const status = dialog.querySelector<HTMLElement>('[data-contact-status]')!;
+    const submit = dialog.querySelector<HTMLButtonElement>('[data-contact-submit]')!;
+    let openedAt = 0;
+
+    // Bloque le scroll de la page (Lenis l'écoute, voir scripts/home-v2.ts)
+    const lockScroll = (locked: boolean) => {
+      document.documentElement.style.overflow = locked ? 'hidden' : '';
+      window.dispatchEvent(new CustomEvent('hv2:scroll-lock', { detail: locked }));
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      if (!done.hidden) {
+        // Nouveau message après un envoi réussi : on repart d'un formulaire vide
+        form.reset();
+        done.hidden = true;
+        formView.hidden = false;
+      }
+      status.textContent = '';
+      openedAt = performance.now();
+      dialog.showModal();
+      lockScroll(true);
+      // Pas de focus auto sur mobile : le clavier recouvrirait la pop-up dès l'ouverture
+      if (window.matchMedia('(pointer: fine)').matches) {
+        form.querySelector<HTMLInputElement>('input[name="firstName"]')?.focus();
+      }
+    };
+
+    // Capture : passe avant Lenis, qui intercepte aussi les liens #contact
+    document.addEventListener(
+      'click',
+      (e) => {
+        const trigger = (e.target as Element).closest('[data-contact-open]');
+        if (!trigger) return;
+        e.preventDefault();
+        e.stopPropagation();
+        open();
+      },
+      true,
+    );
+
+    dialog.addEventListener('close', () => lockScroll(false));
+    dialog.querySelectorAll('[data-contact-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Clic sur le fond flou : ferme
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    const setInvalid = (name: string | null) => {
+      form.querySelectorAll('.hv2-field').forEach((f) => f.removeAttribute('data-invalid'));
+      if (!name) return;
+      const field = form.querySelector(`[name="${name}"]`);
+      field?.closest('.hv2-field')?.setAttribute('data-invalid', '');
+      (field as HTMLElement | null)?.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+      // Vérification côté navigateur (le serveur revérifie)
+      const firstName = data.firstName.trim();
+      const email = data.email.trim();
+      const message = data.message.trim();
+      let error: [string, string] | null = null;
+      if (!firstName) error = ['firstName', 'Indiquez votre prénom.'];
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error = ['email', 'Cet email ne semble pas valide.'];
+      else if (message.length < 10) error = ['message', 'Votre message est un peu court.'];
+      if (error) {
+        setInvalid(error[0]);
+        status.textContent = error[1];
+        return;
+      }
+
+      setInvalid(null);
+      status.textContent = '';
+      submit.disabled = true;
+      submit.querySelector('.hv2-subtitle')!.textContent = 'Envoi…';
+
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstName, email, message, website: data.website, elapsed: performance.now() - openedAt }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setInvalid(body.field ?? null);
+          status.textContent = body.error ?? "L'envoi a échoué.";
+          if (!body.field) status.textContent += ' Réessayez, ou écrivez-moi directement par email.';
+          return;
+        }
+        dialog.querySelector('[data-contact-name]')!.textContent = firstName;
+        formView.hidden = true;
+        done.hidden = false;
+        // dataLayer est typé globalement dans VirtualPageView.astro
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'contact_form_submit' });
+      } catch {
+        status.textContent = "L'envoi a échoué. Réessayez, ou écrivez-moi directement par email.";
+      } finally {
+        submit.disabled = false;
+        submit.querySelector('.hv2-subtitle')!.textContent = 'Envoyer';
+      }
+    });
+  }
+</script>

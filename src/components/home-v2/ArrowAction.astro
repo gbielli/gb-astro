@@ -4,14 +4,16 @@ interface Props {
   label: string;
   class?: string;
   external?: boolean;
+  [key: `data-${string}`]: unknown;
 }
-const { href, label, class: className = '', external = false } = Astro.props;
+const { href, label, class: className = '', external = false, ...rest } = Astro.props;
 ---
 
 <a
   href={href}
   class:list={['hv2-action', className]}
   {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  {...rest}
 >
   <span class="hv2-subtitle">{label}</span>
   <span class="hv2-action__circle" aria-hidden="true">
