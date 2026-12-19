@@ -1,0 +1,91 @@
+---
+// Logo "vague de données" : des colonnes de points, comme de petites barres.
+// Le bas de chaque colonne reste fixe ; le haut (point bleu) monte et descend en douceur
+// et les points intermédiaires se répartissent entre les deux. Les colonnes sont
+// déphasées : une vague continue traverse le haut du logo.
+interface Props {
+  size?: number; // hauteur en px
+  class?: string;
+}
+const { size = 16, class: className = '' } = Astro.props;
+
+const COLS = 9;
+const DOTS = 6; // points par colonne
+const GAP_X = 2.4; // espacement horizontal (unités du viewBox)
+const R = 0.8; // rayon des points
+const H = 13; // hauteur du viewBox
+const W = COLS * GAP_X;
+// Mêmes formules que le script ci-dessous, à t = 0 : position de départ (et vague figée)
+const BOTTOM = H - R - 0.2, MIN = 8.2, AMP = 3, PHASE = 0.5;
+const span = (c: number) => ({ bottom: BOTTOM, h: MIN + (AMP * (1 + Math.sin(-c * PHASE))) / 2 });
+const cols = Array.from({ length: COLS }, (_, c) => c);
+const dots = Array.from({ length: DOTS }, (_, j) => j);
+---
+
+<svg
+  viewBox={`0 0 ${W} ${H}`}
+  height={size}
+  width={(size * W) / H}
+  class:list={['hv2-wave', className]}
+  data-wave
+  data-dots={DOTS}
+  aria-hidden="true"
+  fill="currentColor"
+>
+  {
+    cols.map((c) =>
+      dots.map((j) => (
+        <circle
+          cx={GAP_X / 2 + c * GAP_X}
+          cy={span(c).bottom - (j * span(c).h) / (DOTS - 1)}
+          r={R}
+          data-c={c}
+          data-j={j}
+          fill={j === DOTS - 1 ? '#2f5bff' : undefined}
+        />
+      )),
+    )
+  }
+</svg>
+
+<script>
+  const PERIOD = 2.6; // secondes pour une oscillation complète
+  const PHASE = 0.5; // déphasage entre deux colonnes voisines (radians)
+  const BOTTOM = 13 - 0.8 - 0.2; // bas fixe des colonnes (viewBox de hauteur 13, rayon 0.8)
+  const MIN = 8.2; // hauteur mini d'une colonne : les points ne se chevauchent pas
+  const AMP = 3; // amplitude du mouvement du sommet
+
+  // Bas (fixe) et hauteur de la colonne c à l'instant t
+  const span = (c: number, t: number) => ({
+    bottom: BOTTOM,
+    h: MIN + (AMP * (1 + Math.sin((t / PERIOD) * Math.PI * 2 - c * PHASE))) / 2,
+  });
+
+  type Wave = { dots: { el: SVGCircleElement; c: number; j: number }[]; n: number };
+  const waves: Wave[] = [...document.querySelectorAll<SVGSVGElement>('[data-wave]')].map((svg) => ({
+    dots: [...svg.querySelectorAll<SVGCircleElement>('circle')].map((el) => ({
+      el,
+      c: Number(el.dataset.c),
+      j: Number(el.dataset.j),
+    })),
+    n: Number(svg.dataset.dots),
+  }));
+
+  function render(t: number) {
+    for (const w of waves) {
+      for (const d of w.dots) {
+        const { bottom, h } = span(d.c, t);
+        d.el.setAttribute('cy', (bottom - (d.j * h) / (w.n - 1)).toFixed(3));
+      }
+    }
+  }
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      render((now - t0) / 1000);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+</script>

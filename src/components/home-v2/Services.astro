@@ -1,0 +1,68 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import ArrowAction from './ArrowAction.astro';
+
+// Quatre briques, dans l'ordre de la chaîne (et des trois verbes du hero) :
+// mesurer (server-side, analytics) → rendre visible (visualisation) → optimiser (performances)
+const services = [
+  {
+    title: 'Configurer le server-side',
+    tags: ['sGTM', 'Addingwell', 'Stape'],
+    text: "Migration et déploiement d'un conteneur server-side : meilleure qualité de signal pour les régies (Meta CAPI, Google Ads, TikTok).",
+  },
+  {
+    title: 'Fiabiliser la mesure',
+    tags: ['GA4', 'Piwik PRO', 'Matomo', 'Piano Analytics'],
+    text: "Collecte et fiabilisation de la donnée sur GA4, Piwik PRO, Matomo ou Piano Analytics. Des outils propres, documentés et lisibles par les équipes marketing.",
+  },
+  {
+    title: 'Visualiser la donnée',
+    tags: ['Looker Studio', 'BigQuery', 'Dashboards'],
+    text: "Des tableaux de bord qui réunissent les bons indicateurs au même endroit, pour suivre ce qui change et décider vite.",
+  },
+  {
+    title: 'Optimiser les performances',
+    tags: ['Régies pub', 'CRO', 'A/B test', 'Klaviyo', 'Brevo'],
+    text: "Des signaux de conversion plus riches pour vos régies pub. Des parcours analysés et testés (A/B) pour convertir davantage. Des événements CRM (Klaviyo, Brevo) qui font performer vos flows emailing.",
+  },
+];
+---
+
+<section id="expertises" class="hv2-light hv2-section py-[clamp(5rem,10vw,9rem)]" data-light>
+  <SectionTitle title="Ce que je fais," subtitle="de la collecte à la décision." />
+
+  <div class="mt-[clamp(3rem,6vw,6rem)] grid grid-cols-1 md:grid-cols-[1fr_minmax(0,40.5rem)] gap-14 md:gap-16">
+    <div class="flex flex-col gap-10 md:pt-2" data-reveal-fade>
+      <p class="hv2-support max-w-[24rem] text-[var(--muted-light)]">
+        De la collecte à l'optimisation, j'interviens sur toute la chaîne de la donnée. Sans jargon inutile, avec une documentation que vos équipes peuvent reprendre.
+      </p>
+      <ArrowAction href="#contact" label="Parler de votre projet" />
+    </div>
+
+    <div class="hv2-rows" data-stagger>
+      {
+        services.map((s, i) => (
+          <details class="hv2-row" data-stagger-item>
+            <summary>
+              <span class="hv2-label text-[var(--muted-light)]">{String(i + 1).padStart(2, '0')}</span>
+              <span class="hv2-subtitle">{s.title}</span>
+              <span class="hv2-row__plus" aria-hidden="true" />
+            </summary>
+            <div class="hv2-row__content">
+              <div>
+                <div class="pl-[4rem] pb-7 flex flex-col gap-4">
+                  <p class="text-base md:text-lg leading-relaxed text-[var(--muted-light)] max-w-[34rem]">{s.text}</p>
+                  <ul class="m-0 p-0 list-none flex flex-wrap gap-2">
+                    {s.tags.map((t) => (
+                      <li class="hv2-label border border-black/20 px-2.5 py-1">{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>

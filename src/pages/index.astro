@@ -1,18 +1,30 @@
 ---
-import Hero from '@/components/homepage/Hero';
-import MaskText from '@/components/homepage/MaskText';
-import Skill from '@/components/homepage/Skill';
-import Slider from '@/components/homepage/Slider';
-import Testimonials from '@/components/homepage/Testimonials';
-import Layout from '../layouts/LayoutHome.astro';
+import Layout from '@/layouts/LayoutHomeV2.astro';
+import Header from '@/components/home-v2/Header.astro';
+import Hero from '@/components/home-v2/Hero.astro';
+import PillStatement from '@/components/home-v2/PillStatement.astro';
+import MethodDemo from '@/components/home-v2/MethodDemo.astro';
+import Services from '@/components/home-v2/Services.astro';
+import ToolsMarquee from '@/components/home-v2/ToolsMarquee.astro';
+import Testimonials from '@/components/home-v2/Testimonials.astro';
+import LatestArticles from '@/components/home-v2/LatestArticles.astro';
+import FooterCta from '@/components/home-v2/FooterCta.astro';
 ---
 
 <Layout>
-  <Hero client:load />
-  <div>
-    <MaskText client:load />
-    <Slider client:load />
-    <Skill client:load />
-    <Testimonials client:load />
-  </div>
+  <Header />
+  <main>
+    <Hero />
+    <PillStatement />
+    <LatestArticles />
+    <MethodDemo />
+    <Services />
+    <ToolsMarquee />
+    <Testimonials />
+    <FooterCta />
+  </main>
 </Layout>
+
+<script>
+  import '@/scripts/home-v2';
+</script>

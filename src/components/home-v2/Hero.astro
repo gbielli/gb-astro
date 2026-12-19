@@ -1,0 +1,90 @@
+---
+import DataPortrait from './DataPortrait.astro';
+import WaveLogo from './WaveLogo.astro';
+// Scène noire épinglée : titre clair centré, portrait en points de données dessous.
+// En scrollant, les points du portrait se réorganisent en graphique (voir scripts/home-v2.ts).
+---
+
+<section class="hv2-hero relative h-[300svh]" data-hero>
+  <div class="hv2-hero__stage hv2-section !justify-start items-center pt-[clamp(5.5rem,13svh,8.5rem)] pb-[clamp(2.5rem,6svh,4rem)]" data-hero-stage>
+    <div class="relative z-[3] text-center flex flex-col items-center gap-[clamp(1rem,2.6svh,1.75rem)]" data-hero-title>
+      <!-- Badge d'identité -->
+      <p class="hv2-id-badge" data-hero-fade>
+        <span class="hv2-id-badge__logo"><WaveLogo size={7.3} /></span>
+        <span class="text-[var(--chalk)]">Guillaume Bielli</span>
+        <span class="hv2-id-badge__sep" aria-hidden="true"></span>
+        <span>Analytics Engineer</span>
+        <span class="hv2-id-badge__company">@ Boryl</span>
+      </p>
+      <!-- Trois temps : tracking, visualisation, CRO. Le verbe en clair, la suite en gris -->
+      <h1 class="font-[Clash_Display] font-medium text-[clamp(2rem,4.2vw,4.3rem)] leading-[1.04] tracking-[-0.01em] text-[#7d7d7d]">
+        <span class="hv2-hero__line block"><span class="inline-block" data-hero-word><span class="text-[var(--chalk)]">Mesurer</span> <span class="whitespace-nowrap">ce qui compte.</span></span></span>
+        <span class="hv2-hero__line block"><span class="inline-block" data-hero-word><span class="text-[var(--chalk)]">Rendre visible</span> <span class="whitespace-nowrap">ce qui change.</span></span></span>
+        <span class="hv2-hero__line block"><span class="inline-block" data-hero-word><span class="text-[var(--chalk)]">Optimiser</span> <span class="whitespace-nowrap">ce qu'il faut.</span></span></span>
+      </h1>
+
+    </div>
+
+    <!-- Le portrait occupe tout l'espace restant sous le titre (carré calé sur la hauteur) -->
+    <div class="relative flex-1 min-h-0 w-full flex justify-center mt-[clamp(0.5rem,2svh,1.5rem)] z-[2]" data-hero-portrait>
+      <div class="h-full aspect-square max-w-[92vw]">
+        <DataPortrait />
+      </div>
+    </div>
+
+    <!-- Légende qui prend la place du titre quand le portrait devient graphique -->
+    <p
+      class="absolute inset-x-0 hv2-section top-[clamp(5.5rem,13svh,8.5rem)] text-center font-[Clash_Display] text-[clamp(2rem,4.4vw,4.6rem)] leading-[1.02] opacity-0 pointer-events-none"
+      data-morph-caption
+    >
+      <span class="font-medium">Vos données parlent.</span><br />
+      <span class="font-medium text-[#7d7d7d]">Encore faut-il savoir les écouter.</span>
+    </p>
+
+    <div class="absolute bottom-0 inset-x-0 hv2-section pb-[clamp(1rem,3vw,2.8rem)] flex items-end justify-between" data-hero-fade>
+      <p class="hv2-label text-[var(--muted-dark)]">Tracking · Visualisation · CRO</p>
+      <p class="hv2-label hidden sm:flex items-center gap-3">
+        Scroller
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hv2-id-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.4rem 1rem 0.4rem 0.4rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.04);
+    backdrop-filter: blur(8px);
+    font-size: clamp(0.82rem, 0.95vw, 0.92rem);
+    color: var(--muted-dark);
+    white-space: nowrap;
+  }
+
+  .hv2-id-badge__logo {
+    display: grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border-radius: 999px;
+    background: var(--chalk);
+    color: var(--ink);
+  }
+
+  .hv2-id-badge__sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  .hv2-id-badge__company {
+    margin-left: -0.35rem;
+    color: var(--chalk);
+  }
+</style>

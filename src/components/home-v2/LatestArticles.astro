@@ -1,0 +1,299 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import ArrowAction from './ArrowAction.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { slugify } from '@/lib/utils';
+
+const all = (await getCollection('articles')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+const [featured, ...rest] = all;
+const cards = rest.slice(0, 3);
+
+const labels: Record<string, string> = { 'Google analytics 4': 'GA4', 'Piwik Pro': 'Piwik PRO' };
+const label = (c: string) => labels[c] ?? c;
+
+const counts = new Map<string, number>();
+all.forEach((a) => a.data.categories.forEach((c) => counts.set(c, (counts.get(c) ?? 0) + 1)));
+const categories = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+
+const formatDate = (d: string) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const fullDate = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+// Temps de lecture approximatif (≈ 220 mots / minute)
+// Évite les coupures de ligne au milieu d'un mot composé (« Server-Side »)
+const titleWords = (t: string) => t.split(' ');
+const readTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 220));
+---
+
+<section id="journal" class="hv2-light hv2-section py-[clamp(5rem,9vw,8rem)]" data-light>
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+    <SectionTitle title="Mon journal." subtitle="Mes conseils et retours d'expérience." />
+    <div data-reveal-fade>
+      <ArrowAction href="/blog" label="Tous les articles" class="whitespace-nowrap" />
+    </div>
+  </div>
+
+  <ul class="hv2-journal__cats" aria-label="Catégories" data-reveal-fade>
+    {
+      categories.map(([c, n]) => (
+        <li>
+          <a href={`/blog/${slugify(c)}`} class="hv2-chip">
+            {label(c)}
+            <span>{n}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <a href={`/blog/${featured.id}`} class="hv2-journal__featured group" data-reveal-fade>
+    <div class="hv2-journal__media">
+      <Image
+        src={featured.data.image}
+        alt=""
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 900px) 58vw, 92vw"
+        class="hv2-journal__img"
+        loading="lazy"
+      />
+    </div>
+    <div class="hv2-journal__body">
+      <div class="hv2-journal__meta hv2-label">
+        <span class="hv2-journal__new">Dernier article</span>
+        <span>{fullDate(featured.data.date)} · {readTime(featured.body)} min de lecture</span>
+      </div>
+      <div class="flex flex-col gap-4">
+        <h3 class="font-[Clash_Display] font-medium text-[clamp(1.6rem,2.4vw,2.35rem)] leading-[1.1] tracking-[-0.01em] text-balance">
+          {titleWords(featured.data.title).map((w, i) => (
+            <>
+              {i > 0 && ' '}
+              {w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}
+            </>
+          ))}
+        </h3>
+        <p class="text-[1rem] leading-relaxed text-[var(--muted-light)] line-clamp-4">
+          {featured.data.description}
+        </p>
+      </div>
+      <div class="hv2-journal__foot">
+        <ul class="hv2-journal__tags" aria-label="Catégories">
+          {featured.data.categories.map((c) => <li>{label(c)}</li>)}
+        </ul>
+        <span class="hv2-journal__read">
+          Lire l'article
+          <span class="hv2-journal__arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </span>
+      </div>
+    </div>
+  </a>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12 mt-[clamp(3rem,5vw,4.5rem)]" data-stagger>
+    {
+      cards.map((a) => (
+        <a href={`/blog/${a.id}`} class="hv2-journal__card group" data-stagger-item>
+          <div class="hv2-journal__media">
+            <Image
+              src={a.data.image}
+              alt=""
+              widths={[480, 720]}
+              sizes="(min-width: 768px) 30vw, 92vw"
+              class="hv2-journal__img"
+              loading="lazy"
+            />
+          </div>
+          <p class="hv2-label text-[var(--muted-light)] mt-5">
+            {label(a.data.categories[0])} · {formatDate(a.data.date)}
+          </p>
+          <h3 class="mt-2 font-[Clash_Display] font-medium text-[clamp(1.15rem,1.5vw,1.4rem)] leading-[1.2]">
+            {a.data.title}
+          </h3>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .hv2-journal__cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 4rem);
+    padding: 0;
+    list-style: none;
+  }
+  .hv2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.6rem 0.5rem 1rem;
+    border: 1px solid rgb(10 10 10 / 0.12);
+    border-radius: 999px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .hv2-chip span {
+    min-width: 1.5rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: rgb(10 10 10 / 0.07);
+    font-size: 0.72rem;
+    text-align: center;
+  }
+  .hv2-chip:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--chalk);
+  }
+  .hv2-chip:hover span {
+    background: rgb(255 255 255 / 0.15);
+  }
+
+  /* Article à la une : une seule carte blanche, image en retrait à gauche, texte à droite */
+  .hv2-journal__featured {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 0 1px 0 rgb(10 10 10 / 0.04), 0 24px 48px -32px rgb(10 10 10 / 0.25);
+    text-decoration: none;
+    transition: box-shadow 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  }
+  .hv2-journal__featured:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 1px 0 rgb(10 10 10 / 0.04), 0 32px 60px -30px rgb(10 10 10 / 0.32);
+  }
+  @media (min-width: 900px) {
+    .hv2-journal__featured {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    /* L'image occupe toute la hauteur de la carte */
+    .hv2-journal__featured .hv2-journal__media {
+      position: relative;
+      aspect-ratio: auto;
+      min-height: 20rem;
+    }
+    .hv2-journal__featured .hv2-journal__img {
+      position: absolute;
+      inset: 0;
+    }
+  }
+  .hv2-journal__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    padding: clamp(1rem, 2.6vw, 2.25rem) clamp(0.75rem, 2.4vw, 2rem);
+  }
+  .hv2-journal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    color: var(--muted-light);
+  }
+  .hv2-journal__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(10 10 10 / 0.08);
+  }
+  .hv2-journal__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hv2-journal__tags li {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(10 10 10 / 0.05);
+    font-size: 0.78rem;
+    color: var(--muted-light);
+  }
+  .hv2-journal__card {
+    display: block;
+    text-decoration: none;
+  }
+
+  .hv2-journal__media {
+    overflow: hidden;
+    border-radius: 1rem;
+    background: rgb(10 10 10 / 0.05);
+    aspect-ratio: 16 / 10;
+  }
+  .hv2-journal__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .group:hover .hv2-journal__img {
+    transform: scale(1.035);
+  }
+
+  .hv2-journal__new {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: #2f5bff;
+  }
+  .hv2-journal__new::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px rgb(47 91 255 / 0.15);
+  }
+
+  .hv2-journal__read {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+  }
+  .hv2-journal__arrow {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--chalk);
+    transition: background-color 0.35s ease;
+  }
+  .hv2-journal__arrow svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .group:hover .hv2-journal__arrow {
+    background: #2f5bff;
+  }
+  .group:hover .hv2-journal__arrow svg {
+    transform: translateX(0.2rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hv2-journal__img,
+    .hv2-journal__featured,
+    .hv2-journal__arrow svg {
+      transition: none;
+    }
+    .hv2-journal__featured:hover {
+      transform: none;
+    }
+  }
+</style>

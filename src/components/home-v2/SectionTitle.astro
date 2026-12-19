@@ -1,0 +1,27 @@
+---
+// Titre de section dans le même langage que le hero : deux lignes, la seconde en gris.
+interface Props {
+  title: string;
+  subtitle?: string;
+  align?: 'left' | 'center';
+  tone?: 'dark' | 'light'; // fond de la section
+  class?: string;
+}
+const { title, subtitle, align = 'left', tone = 'light', class: className = '' } = Astro.props;
+const muted = tone === 'dark' ? 'text-[#7d7d7d]' : 'text-[#8f8f8f]';
+// Le noir sur fond clair paraît plus fin que le blanc sur noir : on compense par une graisse au-dessus
+const weight = tone === 'dark' ? 'font-medium' : 'font-semibold';
+---
+
+<h2
+  class:list={[
+    'font-[Clash_Display] text-[clamp(2rem,4.4vw,4.4rem)] leading-[1.04] tracking-[-0.01em] max-w-[18em]',
+    weight,
+    align === 'center' ? 'text-center mx-auto' : 'text-left',
+    className,
+  ]}
+  data-reveal-fade
+>
+  <span class="block">{title}</span>
+  {subtitle && <span class:list={['block', muted]}>{subtitle}</span>}
+</h2>

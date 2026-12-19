@@ -1,0 +1,42 @@
+---
+import ArrowAction from './ArrowAction.astro';
+
+const links = [
+  { href: '/blog', label: 'Blog' },
+  { href: 'https://www.linkedin.com/in/guillaume-bielli/', label: 'LinkedIn', external: true },
+  { href: 'https://github.com/gbielli?tab=repositories', label: 'GitHub', external: true },
+];
+
+---
+
+<footer id="contact" class="hv2-section pt-[clamp(6rem,12vw,11rem)] pb-[clamp(1.5rem,3vw,2.8rem)]">
+  <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-16 items-end">
+    <div class="flex flex-col gap-10" data-reveal-fade>
+      <h2 class="font-[Clash_Display] font-medium text-[clamp(2.6rem,5.6vw,5.5rem)] leading-none tracking-[-0.03em] max-w-[14ch]">
+        On regarde votre tracking ensemble&nbsp;?
+      </h2>
+      <ArrowAction href="mailto:guillaume.bielli@gmail.com" label="Écrire un mail" />
+    </div>
+
+    <ul class="m-0 p-0 list-none flex flex-col gap-3 md:text-right" data-reveal-fade>
+      {
+        links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="hv2-subtitle no-underline hover:opacity-60 transition-opacity"
+              {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="mt-[clamp(3rem,6vw,5rem)] pt-6 border-t border-[var(--rule-dark)] flex justify-between gap-6 hv2-label text-[var(--muted-dark)]">
+    <p>© {new Date().getFullYear()} Guillaume Bielli</p>
+    <p>Analytics Engineer chez Boryl</p>
+  </div>
+</footer>

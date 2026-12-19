@@ -1,0 +1,22 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  external?: boolean;
+}
+const { href, label, class: className = '', external = false } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['hv2-action', className]}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+>
+  <span class="hv2-subtitle">{label}</span>
+  <span class="hv2-action__circle" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+      <path d="M4 12h15M13 6l6 6-6 6" />
+    </svg>
+  </span>
+</a>

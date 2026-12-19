@@ -1,0 +1,524 @@
+---
+import SectionTitle from './SectionTitle.astro';
+// Démo épinglée en 5 étapes. Une fenêtre (GTM / GA4 fictifs) reste fixe
+// pendant que le scroll fait avancer l'étape : les notes de problèmes s'empilent à l'audit,
+// les 6 qui comptent se rangent sur les côtés, puis sont résolues à la recette.
+// L'étape courante est posée en data-step par scripts/home-v2.ts ; le CSS fait le reste.
+
+const steps = [
+  { n: '01', label: 'Audit', badge: '12 anomalies' },
+  { n: '02', label: 'Plan de marquage', badge: '6 priorités' },
+  { n: '03', label: 'Implémentation', badge: 'Web + server' },
+  { n: '04', label: 'Recette', badge: '0 anomalie' },
+  { n: '05', label: 'Mesure', badge: 'Données fiables' },
+];
+
+// ax/ay : position pendant l'audit (en % de la fenêtre) · sx/sy : rangement sur les côtés
+const notes = [
+  { who: 'Direction', text: 'Le CA dans GA4 ne colle pas au back-office.', keep: true, ax: 4, ay: 8, ar: -3, sx: -27, sy: 4, sr: -2 },
+  { who: 'Acquisition', text: 'Meta compte deux fois plus d’achats que nous.', keep: true, ax: 56, ay: 2, ar: 2, sx: 103, sy: 2, sr: 2 },
+  { who: 'SEA', text: 'Google Ads ne voit plus les conversions depuis la refonte.', keep: true, ax: 30, ay: 30, ar: -1.5, sx: -27, sy: 36, sr: 1.5 },
+  { who: 'DPO', text: 'Des tags partent avant le consentement ?', keep: true, ax: 70, ay: 36, ar: 3, sx: 103, sy: 36, sr: -2 },
+  { who: 'Data', text: '(not set) partout dans les rapports.', keep: true, ax: 8, ay: 62, ar: 2, sx: -27, sy: 68, sr: -1.5 },
+  { who: 'CRM', text: 'Les UTM des newsletters disparaissent.', keep: true, ax: 60, ay: 70, ar: -2.5, sx: 103, sy: 70, sr: 2.5 },
+  { who: 'Dev', text: 'On a quatre conteneurs GTM. Lequel est le bon ?', keep: false, ax: 36, ay: 6, ar: 4, sx: 0, sy: 0, sr: 0 },
+  { who: 'Marketing', text: 'On ajoute le pixel de la nouvelle régie ? Aujourd’hui ?', keep: false, ax: 2, ay: 36, ar: -4, sx: 0, sy: 0, sr: 0 },
+  { who: 'Produit', text: 'Qui a créé l’événement click_button_2 ?', keep: false, ax: 40, ay: 56, ar: 3, sx: 0, sy: 0, sr: 0 },
+  { who: 'Agence', text: 'Ne touchez à rien, ça marchait avant.', keep: false, ax: 72, ay: 14, ar: -2, sx: 0, sy: 0, sr: 0 },
+];
+
+const auditTags = [
+  { name: 'GA4 - Config', status: 'ok', note: 'OK' },
+  { name: 'GA4 - purchase', status: 'warn', note: 'déclenché 2×' },
+  { name: 'Meta Pixel - Purchase', status: 'warn', note: '3 pixels' },
+  { name: 'Google Ads - Conversion', status: 'ko', note: 'ne se déclenche pas' },
+  { name: 'TikTok - Base', status: 'warn', note: 'avant consentement' },
+  { name: 'Custom HTML 14', status: 'warn', note: 'non documenté' },
+  { name: 'UA - Pageview', status: 'ko', note: 'obsolète' },
+];
+
+const plan = [
+  ['page_view', 'Chargement', 'page_type', 'GA4 · Matomo'],
+  ['view_item', 'Fiche produit', 'item_id, price', 'GA4 · Meta · Ads'],
+  ['add_to_cart', 'Clic panier', 'items, value', 'GA4 · Meta'],
+  ['begin_checkout', 'Étape 1', 'value, coupon', 'GA4'],
+  ['purchase', 'Confirmation', 'transaction_id, value', 'GA4 · CAPI · Ads'],
+  ['generate_lead', 'Formulaire', 'form_id', 'GA4 · Ads'],
+];
+
+const webTags = ['GA4 - Event - purchase', 'GA4 - Event - add_to_cart', 'Meta - Pixel - Purchase', 'Ads - Conversion - Achat', 'CMP - Consent Mode v2'];
+
+const checks = [
+  'purchase : un seul déclenchement par commande',
+  'event_id dédupliqué entre pixel et CAPI',
+  'Refus CMP : aucun cookie publicitaire déposé',
+  'Consent Mode v2 : signaux gcs / gcd cohérents',
+  'UTM conservées jusqu’à la conversion',
+  'Écart CA GA4 / back-office sous les 2 %',
+];
+
+const kpis = [
+  ['Sessions', '48 213'],
+  ['Conversions', '1 284'],
+  ['CA mesuré', '129 870 €'],
+  ['Consentement', '71 %'],
+];
+const bars = [38, 46, 41, 55, 52, 63, 60, 72, 78, 90, 86, 97];
+
+const statusClass: Record<string, string> = {
+  ok: 'bg-emerald-100 text-emerald-800',
+  warn: 'bg-amber-100 text-amber-800',
+  ko: 'bg-red-100 text-red-700',
+};
+---
+
+<section id="methode" class="hv2-light relative h-[520svh]" data-method data-step="0">
+  <div class="sticky top-0 h-svh overflow-hidden flex flex-col items-center justify-center gap-[clamp(1rem,2.4svh,1.75rem)] hv2-section">
+    <SectionTitle title="Une méthode," subtitle="cinq étapes." align="center" class="!text-[clamp(1.8rem,3.4vw,3.4rem)]" />
+
+    <!-- Stepper -->
+    <ol class="hv2-stepper m-0 p-0 list-none flex items-center gap-2 md:gap-3 flex-wrap justify-center">
+      {
+        steps.map((s, i) => (
+          <>
+            {i > 0 && <li class="hv2-stepper__rule hidden lg:block" data-rule={i} aria-hidden="true" />}
+            <li>
+              <button type="button" class="hv2-stepper__btn" data-step-btn={i}>
+                <span class="hv2-stepper__n">{s.n}</span>
+                <span class="hv2-stepper__label" data-optional={i > 0 && i < 4 ? '' : undefined}>{s.label}</span>
+              </button>
+            </li>
+          </>
+        ))
+      }
+    </ol>
+
+    <!-- Fenêtre + notes -->
+    <div class="relative w-[min(860px,92vw)] lg:w-[min(860px,62vw)]">
+      <div class="hv2-window">
+        <div class="hv2-window__bar">
+          <span class="flex gap-1.5" aria-hidden="true">
+            <i class="w-2.5 h-2.5 rounded-full bg-black/15" /><i class="w-2.5 h-2.5 rounded-full bg-black/15" /><i class="w-2.5 h-2.5 rounded-full bg-black/15" />
+          </span>
+          <span class="ml-auto relative h-6 min-w-[8.5rem]">
+            {steps.map((s, i) => <span class="hv2-badge" data-layer={i}>{s.badge}</span>)}
+          </span>
+        </div>
+
+        <div class="hv2-window__body">
+          <aside class="hidden sm:flex flex-col gap-1 w-40 shrink-0 border-r border-black/10 p-3 text-[0.8rem] text-[var(--muted-light)]">
+            {['Tags', 'Déclencheurs', 'Variables', 'Server', 'Rapports'].map((item, i) => (
+              <span class:list={['px-2.5 py-1.5', i === 0 && 'bg-black/[0.05] text-[var(--ink)]']}>{item}</span>
+            ))}
+          </aside>
+
+          <div class="relative flex-1 min-w-0">
+            <!-- 0 · Audit -->
+            <div class="hv2-view" data-layer="0">
+              <ul class="m-0 p-0 list-none">
+                {auditTags.map((t) => (
+                  <li class="flex items-center justify-between gap-4 px-5 py-2.5 border-b border-black/[0.07] text-[0.85rem]">
+                    <span class="hv2-mono">{t.name}</span>
+                    <span class:list={['px-2 py-0.5 text-[0.7rem] uppercase tracking-wider whitespace-nowrap', statusClass[t.status]]}>{t.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <!-- 1 · Plan de marquage -->
+            <div class="hv2-view" data-layer="1">
+              <table class="w-full text-[0.8rem] border-collapse">
+                <thead>
+                  <tr class="text-left text-[var(--muted-light)] hv2-label text-[0.68rem]">
+                    <th class="font-medium px-5 py-3">Événement</th>
+                    <th class="font-medium px-3 py-3 hidden md:table-cell">Déclencheur</th>
+                    <th class="font-medium px-3 py-3">Paramètres</th>
+                    <th class="font-medium px-3 py-3 hidden md:table-cell">Destinations</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {plan.map(([ev, trigger, params, dest]) => (
+                    <tr class="border-t border-black/[0.07]">
+                      <td class="px-5 py-2.5 hv2-mono text-[#2f5bff]">{ev}</td>
+                      <td class="px-3 py-2.5 hidden md:table-cell">{trigger}</td>
+                      <td class="px-3 py-2.5 hv2-mono">{params}</td>
+                      <td class="px-3 py-2.5 hidden md:table-cell text-[var(--muted-light)]">{dest}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 2 · Implémentation -->
+            <div class="hv2-view" data-layer="2">
+              <div class="grid grid-cols-1 md:grid-cols-2 h-full">
+                <ul class="m-0 p-0 list-none border-r border-black/[0.07]">
+                  <li class="hv2-label text-[0.68rem] text-[var(--muted-light)] px-5 py-3">Conteneur web</li>
+                  {webTags.map((t) => (
+                    <li class="flex items-center gap-3 px-5 py-2.5 border-t border-black/[0.07] hv2-mono">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500" />{t}
+                    </li>
+                  ))}
+                </ul>
+                <div class="hidden md:flex flex-col justify-center gap-4 px-6">
+                  <p class="hv2-label text-[0.68rem] text-[var(--muted-light)]">Conteneur server-side</p>
+                  <div class="flex items-center gap-3">
+                    <span class="border border-black/15 px-3 py-3 hv2-mono">Site</span>
+                    <span class="flex-1 h-px bg-black/30 relative overflow-hidden"><i class="hv2-pulse" /></span>
+                    <span class="bg-[var(--ink)] text-white px-3 py-3 hv2-mono">sGTM</span>
+                    <span class="flex-1 h-px bg-black/30 relative overflow-hidden"><i class="hv2-pulse" /></span>
+                    <span class="flex flex-col gap-1.5">
+                      {['GA4', 'Meta CAPI', 'Google Ads'].map((d) => <span class="border border-black/15 px-2.5 py-1 hv2-mono">{d}</span>)}
+                    </span>
+                  </div>
+                  <p class="hv2-mono whitespace-normal text-[var(--muted-light)]">event_id · user_data hashées · first-party</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 · Recette -->
+            <div class="hv2-view" data-layer="3">
+              <ul class="m-0 p-0 list-none">
+                {checks.map((c, i) => (
+                  <li class="hv2-check flex items-center gap-4 px-5 py-3 border-b border-black/[0.07] text-[0.88rem]" style={`--i:${i}`}>
+                    <span class="hv2-check__box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    </span>
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <!-- 4 · Mesure -->
+            <div class="hv2-view" data-layer="4">
+              <div class="p-5 flex flex-col gap-5 h-full">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {kpis.map(([label, value]) => (
+                    <div class="border border-black/10 p-3">
+                      <p class="hv2-label text-[0.65rem] text-[var(--muted-light)]">{label}</p>
+                      <p class="font-[Clash_Display] font-medium text-[clamp(1.1rem,1.8vw,1.6rem)] mt-1">{value}</p>
+                    </div>
+                  ))}
+                </div>
+                <div class="flex-1 flex items-end gap-[1.2%] min-h-[6rem] border-b border-black/15">
+                  {bars.map((h, i) => (
+                    <span class="hv2-bar flex-1" style={`--h:${h}%; --i:${i}`} data-accent={i === bars.length - 1 ? '' : undefined} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {
+        notes.map((n) => (
+          <div
+            class="hv2-note"
+            style={`--ax:${n.ax}%; --ay:${n.ay}%; --ar:${n.ar}deg; --sx:${n.sx}%; --sy:${n.sy}%; --sr:${n.sr}deg;`}
+            data-keep={n.keep ? '' : undefined}
+          >
+            <p class="hv2-label text-[0.62rem] text-[var(--muted-light)]">{n.who}</p>
+            <p class="hv2-note__text">{n.text}</p>
+            <span class="hv2-note__stamp" aria-hidden="true">Résolu</span>
+          </div>
+        ))
+      }
+    </div>
+
+  </div>
+</section>
+
+<style>
+  /* ---------- Stepper ---------- */
+  .hv2-stepper__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.55em 1.05em;
+    border: 1px solid rgb(0 0 0 / 0.14);
+    border-radius: 999px;
+    font-size: clamp(0.8rem, 1vw, 0.95rem);
+    color: var(--muted-light);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+  .hv2-stepper__n {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 0.75em;
+    opacity: 0.6;
+  }
+  /* Mobile : seuls Audit, Mesure et l'étape en cours gardent leur titre */
+  @media (max-width: 767px) {
+    .hv2-stepper__label[data-optional] {
+      display: none;
+    }
+    .hv2-stepper__btn[data-active] .hv2-stepper__label {
+      display: inline;
+    }
+  }
+  .hv2-stepper__rule {
+    width: clamp(1rem, 2.5vw, 2.5rem);
+    height: 1px;
+    background: rgb(0 0 0 / 0.15);
+    transition: background-color 0.35s;
+  }
+
+  /* ---------- Fenêtre ---------- */
+  .hv2-window {
+    position: relative;
+    background: #fff;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.25);
+  }
+  .hv2-window__bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+  }
+  .hv2-window__body {
+    display: flex;
+    height: min(48svh, 440px);
+  }
+  .hv2-badge {
+    position: absolute;
+    right: 0;
+    top: 0;
+    padding: 0.2rem 0.65rem;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.72rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hv2-view,
+  .hv2-badge {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 0.45s var(--ease-out),
+      translate 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  .hv2-view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  [data-step="0"] [data-layer="0"],
+  [data-step="1"] [data-layer="1"],
+  [data-step="2"] [data-layer="2"],
+  [data-step="3"] [data-layer="3"],
+  [data-step="4"] [data-layer="4"] {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  /* ---------- Notes ---------- */
+  .hv2-note {
+    position: absolute;
+    left: var(--ax);
+    top: var(--ay);
+    rotate: var(--ar);
+    width: min(13rem, 26vw);
+    padding: 0.7rem 0.85rem 0.8rem;
+    background: #fffdf6;
+    border: 1px solid rgb(0 0 0 / 0.08);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.3);
+    z-index: 3;
+    transition:
+      left 0.9s var(--ease-out),
+      top 0.9s var(--ease-out),
+      rotate 0.9s var(--ease-out),
+      opacity 0.5s ease,
+      scale 0.5s var(--ease-out);
+  }
+  .hv2-note__text {
+    margin-top: 0.3rem;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    transition: opacity 0.4s;
+  }
+  .hv2-note__stamp {
+    position: absolute;
+    right: 0.6rem;
+    bottom: -0.65rem;
+    padding: 0.15rem 0.5rem;
+    background: #3ddc84;
+    color: var(--ink);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    rotate: -4deg;
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.3s,
+      scale 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  [data-method]:not([data-step="0"]) .hv2-note[data-keep] {
+    left: var(--sx);
+    top: var(--sy);
+    rotate: var(--sr);
+  }
+  [data-method]:not([data-step="0"]) .hv2-note:not([data-keep]) {
+    opacity: 0;
+    scale: 0.85;
+    top: calc(var(--ay) - 25%);
+  }
+  [data-step="3"] .hv2-note__text {
+    text-decoration: line-through;
+    opacity: 0.45;
+  }
+  [data-step="3"] .hv2-note__stamp {
+    opacity: 1;
+    scale: 1;
+  }
+  [data-step="4"] .hv2-note {
+    opacity: 0;
+    scale: 0.85;
+  }
+
+  @media (max-width: 1099px) {
+    [data-method]:not([data-step="0"]) .hv2-note {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* Mobile : post-it plus petits, et seulement les 6 problèmes « clés » à l'étape audit */
+  @media (max-width: 640px) {
+    .hv2-note {
+      width: min(9.5rem, 40vw);
+      /* les post-it collés à droite ne doivent pas sortir de l'écran */
+      left: min(var(--ax), calc(100% - min(9.5rem, 40vw) - 0.25rem));
+      padding: 0.5rem 0.6rem 0.55rem;
+    }
+    .hv2-note__text {
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+    .hv2-note:not([data-keep]) {
+      display: none;
+    }
+  }
+
+  /* ---------- Recette ---------- */
+  .hv2-check__box {
+    display: grid;
+    place-items: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 1px solid rgb(0 0 0 / 0.2);
+    flex-shrink: 0;
+    transition:
+      background-color 0.3s calc(var(--i) * 0.12s + 0.2s),
+      border-color 0.3s calc(var(--i) * 0.12s + 0.2s);
+  }
+  .hv2-check__box svg {
+    width: 80%;
+    height: 80%;
+    color: var(--ink);
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 0.35s calc(var(--i) * 0.12s + 0.25s) ease-out;
+  }
+  [data-step="3"] .hv2-check__box {
+    background: #3ddc84;
+    border-color: #3ddc84;
+  }
+  [data-step="3"] .hv2-check__box svg {
+    stroke-dashoffset: 0;
+  }
+
+  /* ---------- Mesure ---------- */
+  .hv2-bar {
+    height: var(--h);
+    background: var(--ink);
+    transform-origin: bottom;
+    scale: 1 0;
+    transition: scale 0.7s calc(var(--i) * 0.05s + 0.15s) var(--ease-out);
+  }
+  .hv2-bar[data-accent] {
+    background: #2f5bff;
+  }
+  [data-step="4"] .hv2-bar {
+    scale: 1 1;
+  }
+
+  /* ---------- Impulsion server-side ---------- */
+  .hv2-pulse {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2rem;
+    background: linear-gradient(90deg, transparent, var(--ink), transparent);
+    animation: hv2-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes hv2-pulse {
+    from {
+      translate: -2rem 0;
+    }
+    to {
+      translate: 10rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hv2-note,
+    .hv2-view,
+    .hv2-bar,
+    .hv2-check__box,
+    .hv2-check__box svg {
+      transition: none;
+    }
+    .hv2-pulse {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // État visuel du stepper (actif / fait) synchronisé avec data-step
+  const root = document.querySelector<HTMLElement>('[data-method]');
+  if (root) {
+    const update = () => {
+      const step = Number(root.dataset.step ?? 0);
+      root.querySelectorAll<HTMLElement>('[data-step-btn]').forEach((btn) => {
+        const i = Number(btn.dataset.stepBtn);
+        btn.toggleAttribute('data-active', i === step);
+        btn.toggleAttribute('data-done', i < step);
+      });
+      root.querySelectorAll<HTMLElement>('[data-rule]').forEach((rule) => {
+        rule.toggleAttribute('data-done', Number(rule.dataset.rule) <= step);
+      });
+    };
+    new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-step'] });
+    update();
+  }
+</script>
+
+<style is:global>
+  .hv2-stepper__btn[data-active] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .hv2-stepper__btn[data-done] {
+    color: var(--ink);
+    border-color: rgb(0 0 0 / 0.35);
+  }
+  .hv2-stepper__rule[data-done] {
+    background: var(--ink);
+  }
+</style>

@@ -1,0 +1,619 @@
+---
+// Portrait dessiné en "points de données" : l'image est échantillonnée dans un canvas,
+// chaque point a une taille proportionnelle à la luminosité. Les points s'assemblent au
+// chargement, s'écartent légèrement sous la souris et se rangent en graphique au scroll.
+import drawing from '@/assets/gb-portrait-drawing.png';
+
+// Réglages du rendu (lus par le script ci-dessous). Le dessin porte déjà tout son contraste :
+// grille fine, aucune accentuation.
+const v = {
+  src: drawing.src,
+  config: {
+    STEP: 1.7, JITTER: 0.35, RADIUS_MIN: 0.02, RADIUS_MAX: 0.58,
+    EQUALIZE: 0, MIN_RANGE: 0, SHARP_FINE: 0, SHARP_WIDE: 0, GAMMA: 1.1,
+    HEAD_END: 0.75, BODY_START: 0.84, BODY_SOFTEN: 0, BODY_DIM: 0.4,
+    NECK_FADE: 0.84, SIDE_FADE: 0.8, DETAIL_FACTOR: 2, DETAIL_ZONES: [],
+  },
+};
+
+// Étiquettes du graphique : les données qu'on croise sans les écouter (la barre bleue reste propre)
+const tags = [
+  { bar: 0, pos: 'top', key: 'source', value: '(not set)', rot: -6 },
+  { bar: 2, pos: 'top', key: 'value', value: 'undefined', rot: 4 },
+  { bar: 3, pos: 'mid', key: 'channel', value: '"Unassigned"', rot: -3 },
+  { bar: 4, pos: 'top', key: 'purchase', value: '×2', rot: 5 },
+];
+---
+
+<div class="hv2-portrait" data-portrait data-src={v.src} data-config={JSON.stringify(v.config)} aria-hidden="true">
+  <canvas class="hv2-portrait__canvas"></canvas>
+
+
+  <!-- Étiquettes « données sales » posées sur le graphique final (positionnées en JS sur les barres) -->
+  <div class="hv2-portrait__tags">
+    {
+      tags.map((t, i) => (
+        <span class="hv2-portrait__tag" data-tag-bar={t.bar} data-tag-pos={t.pos} style={`--i:${i};--rot:${t.rot}deg`}>
+          <span class="hv2-portrait__bubble-key">{t.key}</span>
+          <span>{t.value}</span>
+        </span>
+      ))
+    }
+  </div>
+
+  <div class="hv2-portrait__bubble" data-portrait-bubble>
+    <span class="hv2-portrait__bubble-key">event</span>
+    <span>"bonjour"</span>
+  </div>
+</div>
+
+<style>
+  .hv2-portrait {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .hv2-portrait__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+
+  .hv2-portrait__bubble {
+    position: absolute;
+    right: -22%;
+    top: 26%;
+    display: flex;
+    gap: 0.5em;
+    padding: 0.7em 1em;
+    background: #fff;
+    color: #0a0a0a;
+    font-family:
+      ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(0.75rem, 1vw, 0.95rem);
+    rotate: -5deg;
+    box-shadow: 4px 4px 0 #2f5bff;
+  }
+
+  .hv2-portrait__bubble-key {
+    color: #2f5bff;
+  }
+
+  .hv2-portrait__tags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hv2-portrait__tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    gap: 0.45em;
+    padding: 0.5em 0.75em;
+    background: #fff;
+    color: #0a0a0a;
+    font-family:
+      ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(0.62rem, 0.78vw, 0.78rem);
+    white-space: nowrap;
+    box-shadow: 3px 3px 0 #2f5bff;
+    /* --x / --y : point d'ancrage calculé en JS (centre de la barre) */
+    translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - 100%);
+    rotate: var(--rot);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.3s ease,
+      scale 0.5s cubic-bezier(0.34, 1.8, 0.64, 1);
+  }
+  .hv2-portrait__tag[data-tag-pos='mid'] {
+    translate: calc(var(--x, 0px) - 50%) calc(var(--y, 0px) - 50%);
+  }
+  .hv2-portrait.is-chart .hv2-portrait__tag {
+    opacity: 1;
+    scale: 1;
+    transition-delay: calc(var(--i) * 90ms);
+  }
+  @media (max-width: 640px) {
+    .hv2-portrait__bubble {
+      right: -2%;
+      top: 12%;
+      font-size: 0.68rem;
+      padding: 0.55em 0.8em;
+    }
+    .hv2-portrait__tag {
+      font-size: 0.58rem;
+      padding: 0.4em 0.6em;
+      gap: 0.35em;
+      box-shadow: 2px 2px 0 #2f5bff;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hv2-portrait__tag {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Dot = {
+    hx: number; hy: number; // position dans le portrait
+    cx: number; cy: number; // position dans le graphique (si assigné)
+    x: number; y: number; vx: number; vy: number;
+    r: number; rc: number;
+    inChart: boolean; chartAccent: boolean; accent: boolean;
+    delay: number; jx: number; jy: number;
+  };
+
+  // Réglages du rendu : fournis par la variante (data-config), voir le frontmatter
+  type Config = {
+    STEP: number; JITTER: number; RADIUS_MIN: number; RADIUS_MAX: number;
+    EQUALIZE: number; MIN_RANGE: number; SHARP_FINE: number; SHARP_WIDE: number; GAMMA: number;
+    HEAD_END: number; BODY_START: number; BODY_SOFTEN: number; BODY_DIM: number;
+    NECK_FADE: number; SIDE_FADE: number; DETAIL_FACTOR: number;
+    DETAIL_ZONES: { u: number; v: number; rx: number; ry: number }[];
+  };
+  let C: Config;
+  const CHART_SPREAD = 0.4; // débord max du canvas de chaque côté (fraction du portrait)
+  const CHART_STEP = 3; // grille du graphique en barres (indépendante du portrait)
+  const REPEL_RADIUS = 46; // zone d'influence de la souris
+  const REPEL_MAX = 2.2; // déplacement max en px : effet volontairement léger
+  // Hauteurs relatives des barres du graphique final (tendance en hausse)
+  const BARS = [0.34, 0.47, 0.42, 0.63, 0.77, 0.97];
+
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
+
+  function initPortrait(root: HTMLElement) {
+    C = JSON.parse(root.dataset.config!);
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let dots: Dot[] = [];
+    let size = 0;
+    let dpr = 1;
+    let mouse = { x: -9999, y: -9999 };
+    // Le canvas déborde du carré du portrait sur les côtés : le graphique peut s'étaler plus large
+    let cw = 0; // largeur du canvas (px CSS)
+    let ox = 0; // décalage horizontal du portrait dans le canvas
+    let raf = 0;
+    let settledFrames = 0;
+    let morph = 0; // 0 = portrait, 1 = graphique (piloté par le scroll)
+    // Cartes grossières des zones couvertes par le visage et par les barres (pour le curseur rond)
+    const HEAD_CELL = 12;
+    let headCols = 0;
+    let headMap = new Uint8Array(0);
+    let chartMap = new Uint8Array(0);
+
+    const img = new Image();
+    img.src = root.dataset.src!;
+
+    // Cellules du graphique en barres, triées de gauche à droite
+    // Ancre chaque étiquette sur sa barre : au-dessus du sommet, ou au milieu de la barre
+    function placeTags() {
+      const slot = (cw * 0.9) / BARS.length;
+      const base = size * 0.9;
+      const maxH = size * 0.74;
+      root.querySelectorAll<HTMLElement>('[data-tag-bar]').forEach((tag) => {
+        const b = Number(tag.dataset.tagBar);
+        const h = maxH * BARS[b];
+        let x = cw * 0.05 + b * slot + slot / 2 - ox;
+        // Garde l'étiquette dans l'écran (mobile : les barres du bord sont trop près du bord)
+        const half = tag.offsetWidth / 2 + 10;
+        const left = root.getBoundingClientRect().left;
+        x = Math.min(Math.max(x, half - left), window.innerWidth - left - half);
+        const y = tag.dataset.tagPos === 'mid' ? base - h * 0.45 : base - h - size * 0.025;
+        tag.style.setProperty('--x', `${x}px`);
+        tag.style.setProperty('--y', `${y}px`);
+      });
+    }
+
+    function chartCells() {
+      const cells: { x: number; y: number; bar: number }[] = [];
+      const left = cw * 0.05;
+      const width = cw * 0.9;
+      const base = size * 0.9;
+      const maxH = size * 0.74;
+      const slot = width / BARS.length;
+      const barW = slot * 0.8;
+      BARS.forEach((h, b) => {
+        const x0 = left + b * slot + (slot - barW) / 2;
+        const cols = Math.max(1, Math.floor(barW / CHART_STEP));
+        const rows = Math.max(1, Math.floor((maxH * h) / CHART_STEP));
+        for (let c = 0; c < cols; c++) {
+          for (let r = 0; r < rows; r++) {
+            cells.push({ x: x0 + c * CHART_STEP + CHART_STEP / 2, y: base - r * CHART_STEP - CHART_STEP / 2, bar: b });
+          }
+        }
+      });
+      return cells.sort((a, b) => a.x - b.x || b.y - a.y);
+    }
+
+    // Calcule le ton (0 = ombre, 1 = lumière) de chaque cellule d'une grille de `cols` x `cols`.
+    // `calib` permet de réutiliser l'étalonnage de la grille principale pour la grille fine.
+    type Calib = { lo: number; hi: number; cdf: Float32Array };
+    function toneGrid(cols: number, calib?: Calib) {
+      const off = document.createElement('canvas');
+      off.width = cols;
+      off.height = cols;
+      const octx = off.getContext('2d', { willReadFrequently: true })!;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(img, 0, 0, cols, cols);
+      const data = octx.getImageData(0, 0, cols, cols).data;
+      const N = cols * cols;
+
+      // 1. Masque : le détourage a déjà un alpha net (seuil + érosion faits à la source)
+      const inside = new Uint8Array(N);
+      const lum = new Float32Array(N);
+      for (let k = 0; k < N; k++) {
+        inside[k] = data[k * 4 + 3] > 128 ? 1 : 0;
+        lum[k] = (0.299 * data[k * 4] + 0.587 * data[k * 4 + 1] + 0.114 * data[k * 4 + 2]) / 255;
+      }
+
+      // 2. Étalonnage sur la tête seulement (le t-shirt blanc fausserait l'échelle)
+      if (!calib) {
+        const samples: number[] = [];
+        for (let k = 0; k < N; k++) if (inside[k] && Math.floor(k / cols) < cols * C.HEAD_END) samples.push(lum[k]);
+        samples.sort((x, y) => x - y);
+        const hi = samples[Math.floor(samples.length * 0.995)] ?? 1;
+        // Étirement plafonné : sur une photo peu contrastée, la barbe et les creux viraient au noir
+        const lo = Math.min(samples[Math.floor(samples.length * 0.04)] ?? 0, hi - C.MIN_RANGE);
+        // Égalisation partielle : étale les nuances de la peau pour garder du modelé
+        const BINS = 256;
+        const hist = new Float32Array(BINS);
+        for (const l of samples) hist[Math.min(BINS - 1, Math.floor(clamp01((l - lo) / (hi - lo || 1)) * (BINS - 1)))]++;
+        const cdf = new Float32Array(BINS);
+        let acc = 0;
+        for (let i = 0; i < BINS; i++) { acc += hist[i]; cdf[i] = acc / (samples.length || 1); }
+        calib = { lo, hi, cdf };
+      }
+      const { lo, hi, cdf } = calib;
+      const norm = new Float32Array(N);
+      for (let k = 0; k < N; k++) {
+        if (!inside[k]) continue;
+        const l = clamp01((lum[k] - lo) / (hi - lo || 1));
+        norm[k] = l * (1 - C.EQUALIZE) + cdf[Math.floor(l * 255)] * C.EQUALIZE;
+      }
+
+      // 3. Contraste local à deux échelles (moyennes sur la silhouette seulement) :
+      //    fine = contours des yeux, du nez, des lèvres ; large = modelé du visage.
+      const S = cols + 1;
+      const sumI = new Float64Array(S * S);
+      const cntI = new Float64Array(S * S);
+      for (let gy = 0; gy < cols; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const k = gy * cols + gx;
+          const i = (gy + 1) * S + gx + 1;
+          sumI[i] = (inside[k] ? norm[k] : 0) + sumI[i - 1] + sumI[i - S] - sumI[i - S - 1];
+          cntI[i] = inside[k] + cntI[i - 1] + cntI[i - S] - cntI[i - S - 1];
+        }
+      }
+      const boxMean = (gx: number, gy: number, r: number) => {
+        const x0 = Math.max(0, gx - r), y0 = Math.max(0, gy - r);
+        const x1 = Math.min(cols, gx + r + 1), y1 = Math.min(cols, gy + r + 1);
+        const a = y0 * S + x0, b = y0 * S + x1, c = y1 * S + x0, d = y1 * S + x1;
+        const n = cntI[d] - cntI[b] - cntI[c] + cntI[a];
+        return n ? (sumI[d] - sumI[b] - sumI[c] + sumI[a]) / n : 0;
+      };
+      const rFine = Math.max(1, Math.round(cols * 0.008));
+      const rWide = Math.max(3, Math.round(cols * 0.04));
+      const tone = new Float32Array(N);
+      for (let gy = 0; gy < cols; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const k = gy * cols + gx;
+          if (!inside[k]) continue;
+          // Sous le menton, le buste est lissé et atténué : le regard reste sur le visage
+          const body = smooth(clamp01((gy / cols - C.BODY_START) / 0.14)) * C.BODY_SOFTEN;
+          const wide = boxMean(gx, gy, rWide);
+          const v = norm[k] * (1 - body) + wide * body;
+          const sharp = v + C.SHARP_FINE * (1 - body) * (v - boxMean(gx, gy, rFine)) + C.SHARP_WIDE * (1 - body) * (v - wide);
+          tone[k] = Math.pow(clamp01(sharp), C.GAMMA) * (1 - body * C.BODY_DIM);
+        }
+      }
+      return { inside, tone, calib };
+    }
+
+    // Poids d'une zone de détail en (u, v) normalisés : 1 au centre, fondu vers 0 au bord
+    function detailWeight(u: number, v: number) {
+      let w = 0;
+      for (const z of C.DETAIL_ZONES) {
+        const dx = (u - z.u) / z.rx;
+        const dy = (v - z.v) / z.ry;
+        w = Math.max(w, 1 - smooth(clamp01((Math.hypot(dx, dy) - 0.5) / 0.5)));
+      }
+      return w;
+    }
+
+    function build() {
+      size = root.clientWidth;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Débord de chaque côté : jusqu'à 40 % du portrait, sans sortir de l'écran
+      const spread = Math.max(0, Math.min(CHART_SPREAD, (document.documentElement.clientWidth * 0.94 - size) / (2 * size)));
+      ox = size * spread;
+      cw = size + 2 * ox;
+      canvas.style.left = `${-ox}px`;
+      canvas.style.width = `${cw}px`;
+      canvas.width = cw * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const first = dots.length === 0;
+      dots = [];
+
+      const addDot = (px: number, hy: number, r: number) => {
+        const hx = px + ox;
+        const scatter = first && !reduceMotion;
+        const angle = Math.random() * Math.PI * 2;
+        const jitter = 20 + Math.random() * 70;
+        dots.push({
+          hx, hy, cx: hx, cy: hy,
+          x: scatter ? Math.random() * cw : hx,
+          y: scatter ? Math.random() * size : hy,
+          vx: 0, vy: 0, r,
+          rc: CHART_STEP * 0.34,
+          inChart: false, chartAccent: false,
+          accent: false, // pas de points bleus sur le visage
+          delay: Math.random() * 0.35,
+          jx: Math.cos(angle) * jitter,
+          jy: Math.sin(angle) * jitter,
+        });
+      };
+      // Rayon d'un point selon le ton, avec une taille minimale pour garder la silhouette
+      const radius = (step: number, t: number) => step * (C.RADIUS_MIN + (C.RADIUS_MAX - C.RADIUS_MIN) * Math.sqrt(t));
+
+      // Grille principale
+      const cols = Math.floor(size / C.STEP);
+      const base = toneGrid(cols);
+      for (let gy = 0; gy < cols; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          const k = gy * cols + gx;
+          if (!base.inside[k]) continue;
+          const u = gx / cols;
+          const v = gy / cols;
+          // Zones de détail : la grille fine prend le relais (fondu probabiliste, sans couture)
+          if (Math.random() < detailWeight(u, v)) continue;
+          // Le bas des épaules et les bords latéraux se dissolvent en pointillés
+          const rr = Math.hypot(u - 0.5, v - 0.5);
+          if (v > C.SIDE_FADE && rr > 0.32 && Math.random() < (rr - 0.32) * 7) continue;
+          if (v > C.NECK_FADE && Math.random() < (v - C.NECK_FADE) * 9) continue;
+          if (v > 0.4 && rr > 0.4 && Math.random() < (rr - 0.4) * 9) continue;
+          // Léger décalage aléatoire : rendu "stipple", la grille ne se voit plus
+          const hx = (gx + 0.5 + (Math.random() - 0.5) * C.JITTER) * C.STEP;
+          const hy = (gy + 0.5 + (Math.random() - 0.5) * C.JITTER) * C.STEP;
+          addDot(hx, hy, radius(C.STEP, base.tone[k]));
+        }
+      }
+
+      // Grille fine sur les yeux (même étalonnage que la grille principale)
+      const fStep = C.STEP / C.DETAIL_FACTOR;
+      const fCols = Math.floor(size / fStep);
+      const fine = toneGrid(fCols, base.calib);
+      for (const z of C.DETAIL_ZONES) {
+        const gx0 = Math.max(0, Math.floor((z.u - z.rx) * fCols));
+        const gx1 = Math.min(fCols - 1, Math.ceil((z.u + z.rx) * fCols));
+        const gy0 = Math.max(0, Math.floor((z.v - z.ry) * fCols));
+        const gy1 = Math.min(fCols - 1, Math.ceil((z.v + z.ry) * fCols));
+        for (let gy = gy0; gy <= gy1; gy++) {
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const k = gy * fCols + gx;
+            if (!fine.inside[k]) continue;
+            const u = gx / fCols;
+            const v = gy / fCols;
+            // Ne traiter chaque cellule qu'une fois (zones qui se chevauchent) : la zone au poids maximal
+            const w = detailWeight(u, v);
+            if (w <= 0 || Math.random() >= w) continue;
+            const own = C.DETAIL_ZONES.find((zz) => Math.hypot((u - zz.u) / zz.rx, (v - zz.v) / zz.ry) <= 1);
+            if (own !== z) continue;
+            const hx = (gx + 0.5 + (Math.random() - 0.5) * C.JITTER) * fStep;
+            const hy = (gy + 0.5 + (Math.random() - 0.5) * C.JITTER) * fStep;
+            addDot(hx, hy, radius(fStep, fine.tone[k]) * 1.08);
+          }
+        }
+      }
+
+      // Assignation portrait -> graphique : on conserve l'ordre horizontal
+      const cells = chartCells();
+      const byX = [...dots].sort((a, b) => a.hx - b.hx);
+      const n = Math.min(cells.length, byX.length);
+      for (let k = 0; k < n; k++) {
+        const d = byX[Math.floor((k * byX.length) / n)];
+        const c = cells[k];
+        d.cx = c.x;
+        d.cy = c.y;
+        d.inChart = true;
+        d.chartAccent = c.bar === BARS.length - 1;
+      }
+      for (const d of dots) {
+        if (!d.inChart) {
+          d.cx = d.hx + d.jx * 2.5;
+          d.cy = size * 0.9 + Math.abs(d.jy);
+        }
+      }
+      placeTags();
+
+      // Une case compte comme « visage » si elle contient assez de points (ignore les bords qui se dissolvent)
+      headCols = Math.ceil(cw / HEAD_CELL);
+      const counts = new Uint16Array(headCols * Math.ceil(size / HEAD_CELL));
+      for (const d of dots) counts[Math.floor(d.hy / HEAD_CELL) * headCols + Math.floor(d.hx / HEAD_CELL)]++;
+      const minDots = Math.max(3, ((HEAD_CELL / C.STEP) ** 2) * 0.35);
+      headMap = new Uint8Array(counts.length);
+      counts.forEach((n, k) => (headMap[k] = n >= minDots ? 1 : 0));
+      chartMap = new Uint8Array(counts.length);
+      for (const d of dots) {
+        if (d.inChart) chartMap[Math.floor(d.cy / HEAD_CELL) * headCols + Math.floor(d.cx / HEAD_CELL)] = 1;
+      }
+      wake();
+    }
+
+    // Curseur : un petit rond remplace la flèche quand on survole le visage
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const cursor = finePointer ? document.createElement('div') : null;
+    if (cursor) {
+      cursor.className = 'hv2-cursor';
+      document.body.appendChild(cursor);
+    }
+    let lastClient: { x: number; y: number } | null = null;
+    let cursorOn = false;
+    function updateCursor() {
+      if (!cursor || !lastClient) return;
+      const rect = canvas.getBoundingClientRect();
+      const gx = Math.floor((lastClient.x - rect.left) / HEAD_CELL);
+      const gy = Math.floor((lastClient.y - rect.top) / HEAD_CELL);
+      // Visage au repos, ou graphique terminé
+      const map = morph < 0.05 ? headMap : morph >= 1 ? chartMap : null;
+      const onHead = !!map && gx >= 0 && gy >= 0 && gx < headCols && map[gy * headCols + gx] === 1;
+      cursor.style.transform = `translate3d(${lastClient.x}px, ${lastClient.y}px, 0)`;
+      if (onHead !== cursorOn) {
+        cursorOn = onHead;
+        cursor.classList.toggle('is-on', onHead);
+        document.documentElement.classList.toggle('hv2-cursor-hidden', onHead);
+      }
+    }
+    document.addEventListener('pointerleave', () => {
+      lastClient = null;
+      if (cursorOn && cursor) {
+        cursorOn = false;
+        cursor.classList.remove('is-on');
+        document.documentElement.classList.remove('hv2-cursor-hidden');
+      }
+    });
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!lastClient) return;
+        updateMouse(lastClient.x, lastClient.y);
+        updateCursor();
+      },
+      { passive: true },
+    );
+
+    function progressOf(d: Dot) {
+      return smooth(clamp01((morph * 1.35 - d.delay)));
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, cw, size);
+      const blue: Dot[] = [];
+      ctx.fillStyle = '#f1f1f1';
+      ctx.beginPath();
+      for (const d of dots) {
+        const p = progressOf(d);
+        const r = d.inChart ? d.r + (d.rc - d.r) * p : d.r * (1 - p);
+        if (r < 0.06) continue;
+        if (d.accent && p < 0.5) { blue.push(d); continue; }
+        if (d.chartAccent && p > 0.6) { blue.push(d); continue; }
+        // Un seul chemin pour tous les points : un seul remplissage par image
+        ctx.moveTo(d.x + r, d.y);
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.fillStyle = '#2f5bff';
+      ctx.beginPath();
+      for (const d of blue) {
+        const p = progressOf(d);
+        const r = d.inChart ? d.r + (d.rc - d.r) * p : d.r * (1 - p);
+        ctx.moveTo(d.x + r, d.y);
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    function tick() {
+      let moving = 0;
+      for (const d of dots) {
+        const p = progressOf(d);
+        // Points absents du graphique : invisibles une fois le morph terminé, inutile de les animer
+        if (!d.inChart && p >= 1) continue;
+        // Trajectoire : le point "éclate" (sin) avant de rejoindre sa barre
+        const burst = Math.sin(Math.PI * p);
+        const tx = d.hx + (d.cx - d.hx) * p + d.jx * burst;
+        const ty = d.hy + (d.cy - d.hy) * p + d.jy * burst;
+
+        // Répulsion de la souris : sur le visage au repos et sur le graphique terminé
+        let ox = 0;
+        let oy = 0;
+        const atRest = p < 0.05 || p >= 1;
+        const dx = tx - mouse.x;
+        const dy = ty - mouse.y;
+        const dist2 = dx * dx + dy * dy;
+        if (atRest && dist2 < REPEL_RADIUS * REPEL_RADIUS) {
+          const dist = Math.sqrt(dist2) || 1;
+          const f = (1 - dist / REPEL_RADIUS) ** 2 * REPEL_MAX;
+          ox = (dx / dist) * f;
+          oy = (dy / dist) * f;
+        }
+        d.vx += (tx + ox - d.x) * 0.09;
+        d.vy += (ty + oy - d.y) * 0.09;
+        d.vx *= 0.72;
+        d.vy *= 0.72;
+        d.x += d.vx;
+        d.y += d.vy;
+        if (Math.abs(d.vx) + Math.abs(d.vy) > 0.02) moving++;
+      }
+      draw();
+      settledFrames = moving ? 0 : settledFrames + 1;
+      raf = settledFrames > 10 ? 0 : requestAnimationFrame(tick);
+    }
+
+    function wake() {
+      if (reduceMotion) {
+        for (const d of dots) {
+          const p = progressOf(d);
+          d.x = d.hx + (d.cx - d.hx) * p;
+          d.y = d.hy + (d.cy - d.hy) * p;
+        }
+        draw();
+        return;
+      }
+      settledFrames = 0;
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+
+    // Position de la souris dans le canvas (hors zone : on l'éloigne pour couper la répulsion)
+    function updateMouse(clientX: number, clientY: number) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const inside = x > -REPEL_RADIUS && y > -REPEL_RADIUS && x < rect.width + REPEL_RADIUS && y < rect.height + REPEL_RADIUS;
+      if (!inside && mouse.x === -9999) return;
+      mouse = inside ? { x, y } : { x: -9999, y: -9999 };
+      wake();
+    }
+
+    // API pilotée par le scroll (voir scripts/home-v2.ts)
+    (root as HTMLElement & { setMorph?: (p: number) => void }).setMorph = (p: number) => {
+      morph = clamp01(p);
+      root.classList.toggle('is-chart', morph >= 0.97);
+      wake();
+      updateCursor();
+    };
+
+    // Écoute sur window : le titre passe au-dessus du portrait
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'mouse') {
+          lastClient = { x: e.clientX, y: e.clientY };
+          updateCursor();
+        }
+        updateMouse(e.clientX, e.clientY);
+      },
+      { passive: true },
+    );
+
+    let resizeTimer = 0;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => img.complete && build(), 150);
+    }).observe(root);
+
+    img.decode().then(build);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-portrait]').forEach(initPortrait);
+</script>

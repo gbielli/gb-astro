@@ -1,0 +1,71 @@
+---
+import SectionTitle from './SectionTitle.astro';
+import { Image } from 'astro:assets';
+import sebAvatar from '@/assets/seb-avatar.png';
+import cindyAvatar from '@/assets/cindy-avatar.png';
+import maevaAvatar from '@/assets/maeva-avtr.png';
+import dinnoLogo from '@/assets/dinno-logo.jpeg';
+
+const testimonials = [
+  {
+    name: 'Alexandra',
+    role: 'Dinno Santé',
+    img: dinnoLogo,
+    quote: 'Très bon contact avec Guillaume. Il a rapidement su cerner notre besoin et nous conseiller. Je recommande vivement.',
+    tags: ['Analytics', 'Matomo'],
+    year: '2024',
+  },
+  {
+    name: 'Cindy Tardres',
+    role: 'Freelance',
+    img: cindyAvatar,
+    quote: "Ses qualités de formateur, sa rigueur et sa curiosité font de lui un excellent expert dans son domaine de prédilection, la data analyse et le tracking de données.",
+    tags: ['UX/UI', 'Acquisition'],
+    year: '2023',
+  },
+  {
+    name: 'Sébastien Bonnefis',
+    role: 'CEO @Yose',
+    img: sebAvatar,
+    quote: "Son investissement, sa rigueur et sa qualité de travail ont été des atouts majeurs dans la réussite de ces divers projets.",
+    tags: ['UX/UI', 'Analytics'],
+    year: '2023',
+  },
+  {
+    name: 'Maeva',
+    role: 'Mypangee',
+    img: maevaAvatar,
+    quote: "Guillaume est talentueux dans son domaine, il a un réel esprit d'équipe. Il a été une réelle clé de voûte au sein de notre entreprise.",
+    tags: ['Automation', 'UX/UI'],
+    year: '2022',
+  },
+];
+---
+
+<section class="hv2-section py-[clamp(5rem,10vw,9rem)]">
+  <SectionTitle title="On a travaillé ensemble." subtitle="Ils en parlent mieux que moi." tone="dark" />
+
+  <ul class="m-0 p-0 list-none mt-[clamp(3rem,7vw,7rem)] md:ml-auto md:max-w-[62rem]" data-stagger>
+    {
+      testimonials.map((t) => (
+        <li class="border-t border-[var(--rule-dark)] last:border-b py-[clamp(2rem,3.5vw,3.25rem)] grid grid-cols-1 md:grid-cols-[1fr_14rem] gap-6 md:gap-12" data-stagger-item>
+          <blockquote class="m-0 font-[Clash_Display] text-[clamp(1.35rem,2.3vw,2.25rem)] leading-[1.2] font-light">
+            «&nbsp;{t.quote}&nbsp;»
+          </blockquote>
+          <div class="flex md:flex-col md:items-start items-center gap-4 md:gap-5">
+            <Image src={t.img} alt="" width={56} height={56} class="w-14 h-14 rounded-full object-cover grayscale" />
+            <div class="flex flex-col gap-1">
+              <p class="font-medium">{t.name}</p>
+              <p class="text-[var(--muted-dark)] text-sm">{t.role} · {t.year}</p>
+            </div>
+            <ul class="m-0 p-0 list-none hidden md:flex flex-wrap gap-2">
+              {t.tags.map((tag) => (
+                <li class="hv2-label border border-white/25 px-2.5 py-1 text-[0.7rem]">{tag}</li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

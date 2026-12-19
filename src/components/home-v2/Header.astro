@@ -1,0 +1,18 @@
+---
+import WaveLogo from './WaveLogo.astro';
+
+const links = [
+  { href: '/blog', label: 'Blog' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="hv2-header">
+  <a href="/" class="hv2-label flex items-center gap-3" aria-label="Guillaume Bielli, accueil">
+    <WaveLogo size={13} class="hv2-logo" />
+    <span>Guillaume Bielli</span>
+  </a>
+  <nav class="flex gap-6 md:gap-10" aria-label="Navigation principale">
+    {links.map(({ href, label }) => <a href={href} class="hv2-label">{label}</a>)}
+  </nav>
+</header>
