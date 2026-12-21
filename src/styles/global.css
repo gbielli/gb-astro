@@ -365,6 +365,26 @@
     content: "/ ";
   }
 
+  /* Sous-titres façon étiquette (comme les encadrés) : fond bleu pâle, bordure, ombre décalée, légère inclinaison.
+     Seulement les H3 directs de l'article, pas ceux des encadrés. */
+  .prose > h3 {
+    @apply text-[22px] md:text-[25px] tracking-[-0.01em];
+    display: inline-block;
+    background: #e8efff;
+    border: 1.5px solid #0f172a;
+    border-radius: 8px;
+    padding: 0.15em 0.55em;
+    box-shadow: 3px 3px 0 #0f172a;
+    transform: rotate(-0.6deg);
+    margin-top: 2.4em;
+    margin-bottom: 0.7em;
+  }
+
+  /* Pas de double espace quand l'étiquette suit directement un titre de section */
+  .prose > h2 + h3 {
+    margin-top: 0.4em;
+  }
+
   /* Lisibilité : lignes d'environ 70 caractères (texte et listes), code et images gardent 800px */
   .prose > p,
   .prose > ul,
