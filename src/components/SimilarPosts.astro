@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 
 interface Props {
   categories: string[];
@@ -8,41 +9,59 @@ interface Props {
 
 const { categories, currentSlug } = Astro.props;
 
-const allPosts = await getCollection('articles');
+const allPosts = (await getCollection('articles')).filter(post => post.id !== currentSlug);
 
-const similarPosts = allPosts
-  .filter(post => 
-    post.id !== currentSlug &&
-    post.data.categories.some((cat: string) => categories.includes(cat))
-  )
+const shared = (post: (typeof allPosts)[number]) =>
+  post.data.categories.filter((cat: string) => categories.includes(cat)).length;
+
+// Les plus proches d'abord (catégories en commun), puis les plus récents.
+// Complété avec les derniers articles s'il n'y en a pas assez.
+const similarPosts = [...allPosts]
+  .sort((a, b) => shared(b) - shared(a) || b.data.date.localeCompare(a.data.date))
   .slice(0, 3);
+
+const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 
-
 {similarPosts.length > 0 && (
-  <div class="not-prose mx-auto border-2 px-4 md:px-10 rounded-md py-10 my-20">
-    <h3 class="font-clash text-2xl md:text-3xl mb-4 mt-0">
-      Les articles similaires
-    </h3>
-    <div class="flex flex-col gap-3 justify-left">
+  <section class="not-prose my-20" aria-labelledby="similar-posts-title">
+    <div class="mb-6 flex items-end justify-between gap-4">
+      <h2 id="similar-posts-title" class="font-clash text-2xl md:text-3xl m-0">À lire aussi</h2>
+      <a href="/blog" class="hidden sm:inline text-base font-medium text-gray-600 no-underline hover:text-black">
+        Tous les articles →
+      </a>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {similarPosts.map(post => (
-        <div class="max-w-3xl">
-          <a
-            href={`/blog/${post.id}`}
-            class="text-lg md:text-xl flex gap-3 items-center no-underline hover:underline decoration-black"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-6 h-6 flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M10 6V8H5V19H16V14H18V20C18 20.5523 17.5523 21 17 21H4C3.44772 21 3 20.5523 3 20V7C3 6.44772 3.44772 6 4 6H10ZM21 3V11H19L18.9999 6.413L11.2071 14.2071L9.79289 12.7929L17.5858 5H13V3H21Z"/>
-            </svg>
-            <p class="my-0 text-[#374151] font-normal hover:text-black">{post.data.title}</p>
-          </a>
-        </div>
+        <a
+          href={`/blog/${post.id}`}
+          class="group flex flex-col overflow-hidden rounded-md border-2 bg-white no-underline transition-colors hover:border-gray-400"
+        >
+          <div class="aspect-[16/9] overflow-hidden bg-gray-100">
+            <Image
+              src={post.data.image}
+              alt=""
+              width={480}
+              height={270}
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+          </div>
+          <div class="flex flex-1 flex-col gap-3 p-5">
+            <span class="text-xs font-medium uppercase tracking-wider text-blue-600">
+              {post.data.categories.find((cat: string) => categories.includes(cat)) ?? post.data.categories[0]}
+            </span>
+            <h3 class="m-0 text-lg font-semibold leading-snug text-black">
+              {post.data.title}
+            </h3>
+            <div class="mt-auto flex items-center justify-between pt-2 text-sm text-gray-500">
+              <time datetime={post.data.date}>{formatDate(post.data.date)}</time>
+              <span class="text-black transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </div>
+          </div>
+        </a>
       ))}
     </div>
-  </div>
+  </section>
 )}
