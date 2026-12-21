@@ -198,6 +198,48 @@ function initTools() {
   viewport?.addEventListener('pointerleave', () => gsap.to(state, { hover: 1, duration: 0.6, onUpdate: apply }));
 }
 
+// Journal (desktop) : la section s'épingle et le scroll vertical fait défiler les cartes
+// à l'horizontale, jusqu'à la carte « Tous les articles ». Sur mobile, la piste reste
+// un carrousel qu'on fait glisser au doigt.
+function initJournal() {
+  const section = document.querySelector<HTMLElement>('[data-journal]');
+  const track = section?.querySelector<HTMLElement>('[data-journal-track]');
+  if (!section || !track) return;
+
+  section.classList.add('is-scroll-driven');
+  track.scrollLeft = 0;
+
+  // Distance à parcourir : jusqu'à ce que la dernière carte touche la marge de droite
+  const distance = () => {
+    const last = track.lastElementChild as HTMLElement | null;
+    if (!last) return 0;
+    const pad = parseFloat(getComputedStyle(track).paddingRight) || 0;
+    return Math.max(0, last.offsetLeft + last.offsetWidth + pad - track.clientWidth);
+  };
+
+  const tween = gsap.to(track, {
+    x: () => -distance(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: section,
+      // Section plus haute que l'écran : on l'épingle quand son bas arrive en bas,
+      // pour que les cartes restent entièrement visibles pendant le défilement.
+      start: () => (section.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'),
+      end: () => `+=${distance()}`,
+      pin: true,
+      scrub: 0.6,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  return () => {
+    tween.scrollTrigger?.kill();
+    tween.kill();
+    gsap.set(track, { clearProps: 'transform' });
+    section.classList.remove('is-scroll-driven');
+  };
+}
+
 // Scroll amorti (Lenis) : le scroll reste natif (les sections sticky marchent), Lenis lisse
 // juste le mouvement. Il tourne sur le ticker de GSAP pour rester synchro avec ScrollTrigger.
 function initSmoothScroll() {
@@ -227,6 +269,8 @@ function initHomeV2() {
     initReveals();
     initTools();
   });
+
+  mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => initJournal());
 
   mm.add('(prefers-reduced-motion: reduce)', () => {
     document.querySelector<MorphTarget>('[data-portrait]')?.setMorph?.(0);

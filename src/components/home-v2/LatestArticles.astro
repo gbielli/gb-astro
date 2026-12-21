@@ -6,7 +6,7 @@ import { getCollection } from 'astro:content';
 // Carrousel horizontal des derniers articles (inspiré Krea « Related Articles » + Amini « Research Archive ») :
 // grandes cartes image + titre, et une carte noire « Tous les articles » en bout de piste.
 const all = (await getCollection('articles')).sort((a, b) => b.data.date.localeCompare(a.data.date));
-const cards = all.slice(0, 5);
+const cards = all.slice(0, 4);
 
 const labels: Record<string, string> = { 'Google analytics 4': 'GA4', 'Piwik Pro': 'Piwik PRO' };
 const label = (c: string) => labels[c] ?? c;
@@ -139,8 +139,10 @@ const readTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(
     --pad: var(--gutter);
     display: flex;
     gap: clamp(0.9rem, 1.6vw, 1.5rem);
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
-    padding: 0.5rem var(--pad) 1.5rem;
+    /* Grand padding bas (compensé par la marge négative) : overflow-x coupe aussi l'axe vertical,
+       sans cette place l'ombre des cartes est tranchée net en bas de la piste. */
+    margin: clamp(2.5rem, 5vw, 4rem) 0 -3rem;
+    padding: 1rem var(--pad) 4.5rem;
     scroll-padding-inline: var(--pad);
     list-style: none;
     overflow-x: auto;
@@ -159,6 +161,17 @@ const readTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(
     .hv2-journal__item {
       flex-basis: clamp(24rem, 36vw, 34rem);
     }
+  }
+
+  /* Desktop : la piste suit le scroll de la page (voir initJournal dans home-v2.ts),
+     elle ne défile plus d'elle-même et les flèches deviennent inutiles. */
+  .is-scroll-driven .hv2-journal__track {
+    overflow: visible;
+    scroll-snap-type: none;
+    will-change: transform;
+  }
+  .is-scroll-driven .hv2-journal__nav {
+    display: none;
   }
 
   /* Carte article */
