@@ -202,8 +202,8 @@ function initTools() {
 // juste le mouvement. Il tourne sur le ticker de GSAP pour rester synchro avec ScrollTrigger.
 function initSmoothScroll() {
   const lenis = new Lenis({
-    lerp: 0.1, // inertie : plus bas = plus doux
-    wheelMultiplier: 1,
+    lerp: 0.055, // inertie : plus bas = plus doux
+    wheelMultiplier: 0.7, // distance parcourue par cran de molette
     anchors: { offset: 0 }, // liens #contact, #methode… défilent en douceur
   });
   lenis.on('scroll', ScrollTrigger.update);
