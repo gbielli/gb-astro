@@ -10,46 +10,37 @@ interface Props {
 const { type = 'info', title }: Props = Astro.props;
 
 const styles = {
-  info: {
-    borderClass: 'border-blue-200',
-    iconClass: 'text-blue-600',
-    markerClass: 'marker:text-blue-600',
-    Icon: Info
-  },
-  warning: {
-    borderClass: 'border-amber-200',
-    iconClass: 'text-amber-500',
-    markerClass: 'marker:text-amber-500',
-    Icon: AlertTriangle
-  },
-  error: {
-    borderClass: 'border-rose-200',
-    iconClass: 'text-rose-500',
-    markerClass: 'marker:text-rose-500',
-    Icon: AlertCircle
-  },
-  tip: {
-    borderClass: 'border-emerald-200',
-    iconClass: 'text-emerald-500',
-    markerClass: 'marker:text-emerald-500',
-    Icon: Lightbulb
-  }
+  info: { label: 'Bon à savoir', tagClass: 'bg-blue-100 border-blue-300 text-blue-600', markerClass: 'marker:text-blue-600', Icon: Info },
+  warning: { label: 'Attention', tagClass: 'bg-amber-100 border-amber-300 text-amber-700', markerClass: 'marker:text-amber-500', Icon: AlertTriangle },
+  error: { label: 'Erreur à éviter', tagClass: 'bg-rose-100 border-rose-300 text-rose-600', markerClass: 'marker:text-rose-500', Icon: AlertCircle },
+  tip: { label: 'Astuce', tagClass: 'bg-emerald-100 border-emerald-300 text-emerald-700', markerClass: 'marker:text-emerald-500', Icon: Lightbulb },
 };
 
-const { borderClass, iconClass, markerClass, Icon } = styles[type];
+const { label, tagClass, markerClass, Icon } = styles[type];
 ---
-<div class={`callout-box relative bg-[#f8f8f8] border-2 border-dashed rounded-2xl pt-8 pb-6 px-6 mt-10 mb-6 ${borderClass}`}>
-  <div class={`icon-float absolute -top-7 left-5 w-14 h-14 rounded-full bg-[#f8f8f8] flex items-center justify-center ${iconClass}`}>
-    <Icon size={30} strokeWidth={1.6} />
-  </div>
+<!-- Carte blanche avec une étiquette penchée façon sticker, à cheval sur le bord du haut -->
+<div class="callout-box relative mt-12 mb-8 rounded-2xl border border-zinc-200 bg-white px-6 pt-8 pb-6">
+  <span class={`callout-tag absolute -top-4 left-5 inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-xs font-semibold uppercase tracking-wider ${tagClass}`}>
+    <Icon size={16} strokeWidth={2} aria-hidden="true" />
+    {label}
+  </span>
   {title && <p class="callout-title font-archivo font-semibold text-[17px] text-zinc-900 mb-2">{title}</p>}
-  <div class={`callout-content text-zinc-600 ${markerClass}`}>
+  <div class={`callout-content text-zinc-700 ${markerClass}`}>
     <slot />
   </div>
 </div>
 
 <style>
   @reference "../styles/global.css";
+
+  .callout-box {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  }
+
+  .callout-tag {
+    transform: rotate(-3deg);
+    box-shadow: 0 3px 6px -2px rgb(0 0 0 / 0.15);
+  }
 
   .callout-content :global(p) {
     @apply m-0 text-lg;
