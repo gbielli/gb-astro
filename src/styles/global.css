@@ -382,11 +382,19 @@
     font-size: 15px;
   }
 
-  /* Titres de section qui débordent dans la marge gauche (réf. BDM) : le texte garde toute sa largeur.
-     À partir de 1024px seulement, pour garder assez de marge autour de la colonne de 800px. */
+  /* Mise en page façon BDM, à partir de 1024px : la page s'élargit de 6rem, les titres de section
+     sont calés sur son bord gauche et le reste du contenu est décalé de 6rem (il garde ses 800px). */
   @media (min-width: 1024px) {
+    .article-main {
+      max-width: calc(800px + 6rem);
+    }
+    .prose > :not(h2) {
+      margin-left: 6rem;
+    }
+    .prose > :not(h2, p, ul, ol, blockquote) {
+      max-width: calc(100% - 6rem);
+    }
     .prose > h2 {
-      margin-left: -6rem;
       margin-bottom: 1.75rem;
     }
   }

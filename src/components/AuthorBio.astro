@@ -57,9 +57,7 @@ import { Image } from 'astro:assets';
     background: #fff;
     box-shadow: 0 2px 4px rgb(0 0 0 / 0.08), 0 10px 20px -8px rgb(0 0 0 / 0.25);
     transform: rotate(-4deg);
-    transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
   }
-  .polaroid:hover { transform: rotate(0deg); }
   .polaroid :global(img) { display: block; border-radius: 2px; }
   .tape {
     position: absolute;
@@ -70,8 +68,5 @@ import { Image } from 'astro:assets';
     background: rgb(253 236 170 / 0.72);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
     transform: translateX(-50%) rotate(3deg);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .polaroid { transition: none; }
   }
 </style>
