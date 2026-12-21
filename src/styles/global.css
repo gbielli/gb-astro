@@ -294,12 +294,13 @@
 }
 
 @layer utilities {
+  /* Liens : texte noir, soulignement gris discret qui fonce au survol (réf. Stripe / Factory) */
   .prose a {
-    @apply relative font-medium text-blue-500 no-underline;
+    @apply relative font-medium text-black underline decoration-gray-300 decoration-1 underline-offset-4 transition-colors;
   }
 
   .prose a:hover {
-    @apply text-blue-600;
+    @apply text-black decoration-black;
   }
 
   /* Styles pour les liens externes */
@@ -312,7 +313,7 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25'/%3E%3C/svg%3E")
       no-repeat 50% 50%;
     mask-size: cover;
-    @apply inline-block w-4 h-4 ml-1 bg-current;
+    @apply inline-block w-3.5 h-3.5 ml-1 bg-gray-400;
   }
 }
 
@@ -338,7 +339,11 @@
     :where(p code, li code, h1 code, h2 code, h3 code, h4 code, td code):not(
       :where([class~="not-prose"] *)
     ) {
-    @apply bg-blue-100 text-blue-500 px-2 rounded inline break-words font-archivo font-medium text-[1em];
+    /* Code inline neutre : police mono plus petite, fond gris, coupe propre sur plusieurs lignes */
+    @apply bg-gray-100 text-gray-900 border border-gray-200 px-1.5 py-0.5 rounded-md inline font-mono font-normal text-[0.85em];
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .prose
@@ -356,8 +361,34 @@
   }
 
   .prose h2::before {
-    @apply text-blue-600;
-    content: "# ";
+    @apply text-blue-600 font-normal;
+    content: "/ ";
+  }
+
+  /* Lisibilité : lignes d'environ 70 caractères (texte et listes), code et images gardent 800px */
+  .prose > p,
+  .prose > ul,
+  .prose > ol,
+  .prose > blockquote {
+    max-width: 680px;
+  }
+
+  .prose p,
+  .prose li {
+    line-height: 1.68;
+  }
+
+  .prose pre code {
+    font-size: 15px;
+  }
+
+  /* Titres de section qui débordent dans la marge gauche (réf. BDM) : le texte garde toute sa largeur.
+     À partir de 1024px seulement, pour garder assez de marge autour de la colonne de 800px. */
+  @media (min-width: 1024px) {
+    .prose > h2 {
+      margin-left: -6rem;
+      margin-bottom: 1.75rem;
+    }
   }
   .prose img {
     @apply rounded-lg border w-full shadow-sm;
