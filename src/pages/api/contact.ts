@@ -30,6 +30,9 @@ export const POST: APIRoute = async ({ request }) => {
   const message = String(data.message ?? '').trim();
   const honeypot = String(data.website ?? '');
   const elapsed = Number(data.elapsed ?? 0);
+  // Page d'où part le message (landing ou article), simple chemin
+  const source = String(data.source ?? '').trim().slice(0, 200);
+  const sourcePath = /^\/[\w\-\/.%]*$/.test(source) ? source : '';
 
   // Robots : on répond « OK » sans rien envoyer, pour ne pas leur apprendre à contourner
   if (honeypot || elapsed < MIN_FILL_MS) return json({ success: true });
@@ -50,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
       to: TO,
       replyTo: email,
       subject: `Nouveau message de ${firstName} via guillaumebielli.fr`,
-      text: `${message}\n\n—\n${firstName} <${email}>\nEnvoyé depuis le formulaire de guillaumebielli.fr`,
+      text: `${message}\n\n—\n${firstName} <${email}>\nEnvoyé depuis le formulaire de guillaumebielli.fr${sourcePath && sourcePath !== '/' ? ` (page ${sourcePath})` : ''}`,
     });
     if (error) {
       console.error('[contact] Resend error:', error);

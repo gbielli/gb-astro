@@ -32,6 +32,7 @@ const mainCategory = post.data.categories[0];
 import MdxImage from '@/components/MarkDocImage.astro';
 import SimilarPosts from '@/components/SimilarPosts.astro';
 import AuthorBio from '@/components/AuthorBio.astro';
+import ContactModal from '@/components/home-v2/ContactModal.astro';
 
 const components = {
   img: MdxImage,
@@ -148,6 +149,7 @@ const components = {
         <Content components={components} />
       </div>
       <AuthorBio />
+      <ContactModal />
       <div>
         <SimilarPosts 
         categories={post.data.categories}

@@ -1,6 +1,8 @@
 ---
 // Pop-up de contact : s'ouvre depuis tout élément [data-contact-open] (header, services, footer).
 // Envoi vers /api/contact (Resend). Sans JavaScript, ces liens restent des liens classiques.
+// Styles des boutons (.hv2-action, .hv2-subtitle) : nécessaires quand la pop-up sert hors de la landing
+import '@/styles/home-v2.css';
 const MAIL = 'guillaume.bielli@gmail.com';
 ---
 
@@ -66,6 +68,14 @@ const MAIL = 'guillaume.bielli@gmail.com';
 
 <style>
   .hv2-contact {
+    /* Variables reprises de .hv2 : la pop-up sert aussi hors de la landing (articles) */
+    --ink: #0a0a0a;
+    --chalk: #f1f1f1;
+    --muted-light: #6b6b6b;
+    --rule-light: rgb(0 0 0 / 0.14);
+    --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+    font-family: "Archivo", sans-serif;
+    -webkit-font-smoothing: antialiased;
     width: min(38rem, calc(100vw - 1.5rem));
     max-width: none;
     max-height: calc(100svh - 1.5rem);
@@ -358,7 +368,7 @@ const MAIL = 'guillaume.bielli@gmail.com';
         const res = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ firstName, email, message, website: data.website, elapsed: performance.now() - openedAt }),
+          body: JSON.stringify({ firstName, email, message, website: data.website, elapsed: performance.now() - openedAt, source: location.pathname }),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
@@ -372,7 +382,7 @@ const MAIL = 'guillaume.bielli@gmail.com';
         done.hidden = false;
         // dataLayer est typé globalement dans VirtualPageView.astro
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: 'contact_form_submit' });
+        window.dataLayer.push({ event: 'contact_form_submit', form_location: location.pathname === '/' ? 'home' : 'article' });
       } catch {
         status.textContent = "L'envoi a échoué. Réessayez, ou écrivez-moi directement par email.";
       } finally {
