@@ -1,5 +1,5 @@
 ---
-import logoGb from "@/assets/logo-gb-article.png";
+import portrait from "@/assets/guillaume-bielli.jpg";
 import Layout from '@/layouts/Layout.astro';
 import { slugify } from '@/lib/utils';
 import { Icon } from 'astro-icon/components';
@@ -31,6 +31,7 @@ const mainCategory = post.data.categories[0];
 
 import MdxImage from '@/components/MarkDocImage.astro';
 import SimilarPosts from '@/components/SimilarPosts.astro';
+import AuthorBio from '@/components/AuthorBio.astro';
 
 const components = {
   img: MdxImage,
@@ -84,8 +85,11 @@ const components = {
       <div class="flex items-center gap-2 text-sm ">
       
         <div class="flex gap-2">
-          <div class="w-12 h-12">
-            <Image src={logoGb} loading={"eager"} alt="Icone de visionneur" width="96" height="96" />
+          <div class="relative w-12 h-12 flex-shrink-0">
+            <Image src={portrait} loading={"eager"} alt="Portrait de Guillaume Bielli" width={96} height={96} class="w-12 h-12 rounded-full object-cover" />
+            <span class="absolute -bottom-0.5 -right-0.5 flex w-[18px] h-[18px] items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 ring-2 ring-[#f7f7f7] shadow-sm" title="Auteur vérifié">
+              <svg viewBox="0 0 24 24" class="w-2.5 h-2.5 text-white" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
           </div>
           <div class="flex flex-col text-[16px] gap-1">
             {post.data.author && <span> {post.data.author}</span>}
@@ -142,6 +146,9 @@ const components = {
       
       <div class="prose prose-lg  max-w-none">
         <Content components={components} />
+      </div>
+      <AuthorBio />
+      <div>
         <SimilarPosts 
         categories={post.data.categories}
         currentSlug={post.id}
