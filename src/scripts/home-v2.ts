@@ -88,6 +88,9 @@ function initMethod() {
     trigger: section,
     start: 'top top',
     end: 'bottom bottom',
+    // Créé avant le pin du Journal (au-dessus) : sans ça, ses positions ignorent
+    // l'espace ajouté par ce pin et la démo démarre à l'étape 2.
+    refreshPriority: -1,
     onUpdate: (self) => {
       const step = String(Math.min(STEPS - 1, Math.floor(self.progress * STEPS)));
       if (section.dataset.step !== step) section.dataset.step = step;
