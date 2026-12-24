@@ -55,6 +55,14 @@ ___TEMPLATE_PARAMETERS___
     "simpleValueType": true,
     "help": "Optional. Used if the New Value Pattern resolves to an empty value. Same syntax — you can use {field_name} placeholders. Example: {item_id}",
     "valueHint": "{item_id}"
+  },
+  {
+    "type": "CHECKBOX",
+    "name": "excludeZeroPrice",
+    "checkboxText": "Exclude items with price 0",
+    "simpleValueType": true,
+    "defaultValue": true,
+    "help": "Removes from the array every item whose price equals 0 (free gift, sample...). Items without a price field are kept."
   }
 ]
 
@@ -64,6 +72,7 @@ ___SANDBOXED_JS_FOR_SERVER___
 const getAllEventData = require('getAllEventData');
 const Object = require('Object');
 const makeString = require('makeString');
+const makeNumber = require('makeNumber');
 
 var arrayKey        = data.arrayKey;
 var targetField     = data.targetField;
@@ -75,6 +84,16 @@ if (!arr.length) return undefined;
 
 function hasValue(val) {
   return val !== undefined && val !== null && val !== '';
+}
+
+function hasNonZeroPrice(obj) {
+  if (!obj || !hasValue(obj.price)) return true; // price absent → on garde
+  return makeNumber(obj.price) !== 0;
+}
+
+// Cochée par défaut : une variable créée avant l'ajout de la case exclut aussi les produits à 0
+if (data.excludeZeroPrice !== false) {
+  arr = arr.filter(hasNonZeroPrice);
 }
 
 function buildValue(pattern, obj) {

@@ -127,15 +127,24 @@ Il nous suffit alors de créer une variable JavaScript depuis GTM :
 function() {
   var items = {{items}};
   if (!items) return;
-  return items.map(function(item) {
-    return {
-      id: 'shopify_' + {{countryCode}} + '_' + item.item_id + '_' + item.item_variant_id,
-      price: item.price,
-      quantity: item.quantity
-    };
-  });
+  return items
+    .filter(function(item) {
+      // on exclut les produits à 0 (cadeau offert, échantillon, etc.)
+      return Number(item.price) !== 0;
+    })
+    .map(function(item) {
+      return {
+        id: 'shopify_' + {{countryCode}} + '_' + item.item_id + '_' + item.item_variant_id,
+        price: item.price,
+        quantity: item.quantity
+      };
+    });
 }
 ```
+
+<Callout type="info">
+Pourquoi exclure les produits à 0 ? Google Ads peut remonter une erreur de format de prix non valide lorsqu'un produit gratuit se retrouve dans les données du panier.
+</Callout>
 
 Enfin, ajoutons la variable dans le tag de conversion Google Ads sur GTM :
 
@@ -150,7 +159,8 @@ J'ai créé un [template de variable](https://github.com/gbielli/gtm-templates) 
 1. Lire l'array `items` depuis l'event data reçu par le conteneur serveur
 2. Identifier le paramètre à modifier, dans notre cas `item_id`
 3. Appliquer une transformation sur la valeur, dans notre cas `shopify_fr_{item_id}_{variant_id}`
-4. Retourner l'array `items` modifié, prêt à être utilisé dans le tag Google Ads Conversion
+4. Exclure les produits dont le prix est à 0, si la case correspondante est cochée
+5. Retourner l'array `items` modifié, prêt à être utilisé dans le tag Google Ads Conversion
 
 <Callout type="info">
   Les avantages : 
@@ -177,6 +187,8 @@ Créez ensuite une **variable** en sélectionnant le template importé. Trois ch
 - **Chemin de l'item_id** : le champ qui porte l'identifiant produit dans chaque objet item. La plupart du temps `item_id`.
 - **Transformation à appliquer** : c'est ici que vous définissez la logique. Pour le format Shopify, on part sur le pattern `shopify_fr_{item_id}_{item_variant_id}`.
 - Enfin, si vous le souhaitez, il est possible de retourner une valeur par défaut si jamais des données sont manquantes.
+
+Le template propose également la case **Exclude items with price 0**, cochée par défaut. Elle retire du tableau les produits dont le champ `price` vaut 0 (cadeau offert, échantillon, etc.), qui peuvent provoquer une erreur de format de prix non valide sur Google Ads. Les produits sans champ `price` sont conservés. Décochez-la si vous souhaitez envoyer tous les produits.
 
 Une fois la variable créée, créons une transformation que l'on appliquera uniquement au tag Google Ads :
 
