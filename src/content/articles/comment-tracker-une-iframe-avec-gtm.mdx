@@ -18,8 +18,8 @@ import { Image } from "astro:assets";
 ## Pourquoi tracker une iframe avec GTM en passant par ton domaine ?
 
 - **Enjeux Analytics :** Tu récupères des évènements que tu pourras pousser à tes outils analytics et **les associer facilement à un user et une session spécifique**
-- **Enjeux Publicitaires :** Si tu transmets des données aux régies publicitaires, passer par ton domaine te permet d'envoyer plus de données, notamment les cookies (gclid, fbc, fbp, etc..).
-- **Enjeux de consentement :** Et parce qu'on est pas des bêtes, on respecte le consentement de l'utilisateur (exit le consent granted by default), passer par ton domaine te permet de respecter le consentement de l'utilisateur. Ton DPO sera refait !
+- **Enjeux Publicitaires :** Si tu transmets des données aux régies publicitaires, passer par ton domaine te permet d'envoyer plus de données, notamment les cookies (gclid, fbc, fbp, etc.).
+- **Enjeux de consentement :** Et parce qu'on n'est pas des bêtes, on respecte le consentement de l'utilisateur (exit le consent granted by default), passer par ton domaine te permet de respecter le consentement de l'utilisateur. Ton DPO sera refait !
 
 ## Qu'est-ce qu'une iframe ?
 
@@ -29,19 +29,19 @@ Une iframe, c'est une "fenêtre" intégrée dans une page web, qui permet de cha
 
 Le contexte d'une iframe, c'est un domaine parent (ton site) qui charge un domaine enfant (l'iframe).
 
-Par exemple, imaginons que je charge une iframe de webinaire grâce à l'outil livestorm sur guillaumebielli.fr, le domaine de l'iframe (livestorm.co) sera différent du domaine de mon site (guillaumebielli.fr). mon conteneur GTM installé sur guillaumebielli.fr n'aura donc tout simplement pas accès à l'iframe, et inversement.
+Par exemple, imaginons que je charge une iframe de webinaire grâce à l'outil livestorm sur guillaumebielli.fr, le domaine de l'iframe (livestorm.co) sera différent du domaine de mon site (guillaumebielli.fr). Mon conteneur GTM installé sur guillaumebielli.fr n'aura donc tout simplement pas accès à l'iframe, et inversement.
 
-Autrement dit, aucun intéraction ou évènement ne pourront être suivis depuis l'iframe grâce à mon conteneur GTM installé sur guillaumebielli.fr.
+Autrement dit, aucune interaction ni aucun évènement ne pourra être suivi depuis l'iframe grâce à mon conteneur GTM installé sur guillaumebielli.fr.
 
-## Etape 1 : Créer un conteneur et intégrer le script GTM depuis l'iframe
+## Étape 1 : Créer un conteneur et intégrer le script GTM depuis l'iframe
 
 Mais alors, si les deux domaines ne communiquent pas, comment faire ?
 
 Pour pouvoir répondre à cette question, nous allons devoir créer un conteneur GTM dédié à l'iframe, d'où la nécessité d'accéder à l'iframe pour y déposer un script.
 
-Pour commencer, créons un conteneur GTM dédié à l'iframe (je ne te fais pas le déshonneur de te montrer comment faire). Plus sérieusement, je te recommande d'en créer un nouveau, et non d'appliquer le conteneur de ton site principal.
+Pour commencer, créons un conteneur GTM dédié à l'iframe (je ne te fais pas l'affront de te montrer comment faire). Plus sérieusement, je te recommande d'en créer un nouveau, et non d'appliquer le conteneur de ton site principal.
 
-Ensuite, depuis le domaine de l'iframe (exemple : typeform, livestorm, etc..), il faudra injecter le script GTM.
+Ensuite, depuis le domaine de l'iframe (exemple : Typeform, Livestorm, etc.), il faudra injecter le script GTM.
 
 Voici un exemple de code pour injecter le script GTM depuis l'iframe :
 
@@ -98,26 +98,26 @@ Voici à quoi peut ressembler ton code :
 livestorm.on('registration-success', function () {
   window.parent.postMessage({
     type: 'livestorm_webinar_registration',
-    user_email: {{DLV - user_email}},
+    data: { user_email: {{DLV - user_email}} },
     timestamp: new Date().toISOString()
   }, '*');
 });
 </script>
 ```
 
-<Trigger type="pageview" triggerName="Initiliasation - All pages" />
+<Trigger type="pageview" triggerName="Initialisation - All pages" />
 
-Globalement, je te recommande de déclencher le code très tôt, à l'initialisation, pour être sûr que le postMessage soit envoyé au moment de la soumission du formulaire grâce au listener natif de livestorm : 'registration-success'.
+Globalement, je te recommande de déclencher le code très tôt, à l'initialisation, pour être sûr que le postMessage soit envoyé au moment de la soumission du formulaire grâce au listener natif de Livestorm : 'registration-success'.
 
 ## Étape 3 : Ajouter un listener Message à ton site parent
 
-Maintenant que nous avons mis en place le postMessage depuis l'iframe. Autrement dit, pour reprendre notre exemple avec Livestorm, nous avons communiqué un évènement de l'iframe Livestorm vers `guillaumebielli.fr`.
+Maintenant que nous avons mis en place le postMessage depuis l'iframe, autrement dit, pour reprendre notre exemple avec Livestorm, nous avons communiqué un évènement de l'iframe Livestorm vers `guillaumebielli.fr`.
 
 Pour autant, sans autre action, le message ne sera pas reçu par le site parent (`guillaumebielli.fr`).
 
 Il nous faut donc réceptionner le message de l'iframe. Pour cela, rendez-vous sur le GTM de ton site parent.
 
-Ajoute une balise HTML, avec le code suivant :
+Ajoute une balise HTML personnalisé, avec le code suivant :
 
 ```html
 <script>
@@ -137,7 +137,7 @@ Ajoute une balise HTML, avec le code suivant :
 </script>
 ```
 
-<Trigger type="pageview" triggerName="Initiliasation - All pages" />
+<Trigger type="pageview" triggerName="Initialisation - All pages" />
 
 Même logique ici, déclenche le tag à l'initialisation, l'objectif est que le code soit chargé le plus tôt possible pour être à l'écoute de l'évènement, comme une soumission de formulaire par exemple.
 

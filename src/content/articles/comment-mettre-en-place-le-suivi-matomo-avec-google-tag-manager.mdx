@@ -38,7 +38,7 @@ Sinon, cliquez sur administration en haut à droite de votre interface (la roue 
   _paq.push(["trackPageView"]);
   _paq.push(["enableLinkTracking"]);
   (function () {
-    var u = "<https://monsite.matomo.cloud/>";
+    var u = "https://monsite.matomo.cloud/";
     _paq.push(["setTrackerUrl", u + "matomo.php"]);
     _paq.push(["setSiteId", "1"]);
     var d = document,
@@ -54,22 +54,22 @@ Sinon, cliquez sur administration en haut à droite de votre interface (la roue 
 
 ## Créer une balise Google Tag Manager et intégrer le code de suivi Matomo
 
-Concentrons-nous maintenant sur la création de la balise sur Google Tag Manager. Sur votre interface, cliquez sur Balise et ajouter une nouvelle Balise. Choisissez le type de balise « HTML personnalisé » puis collez le code de suivi que vous avez récupéré depuis Matomo.
+Concentrons-nous maintenant sur la création de la balise sur Google Tag Manager. Sur votre interface, cliquez sur Balise et ajoutez une nouvelle balise. Choisissez le type de balise « HTML personnalisé » puis collez le code de suivi que vous avez récupéré depuis Matomo.
 
 <Image src={tagHtml} alt="Balise Google Tag Manager" />
 
-**update 2023 :** si vous utilisez la version cloud, il est maintenant possible d'utiliser une balise développée par Matomo pour mettre en place votre suivi :
+**Update 2023 :** si vous utilisez la version cloud, il est maintenant possible d'utiliser une balise développée par Matomo pour mettre en place votre suivi :
 
 - Au moment de choisir votre balise, cliquez sur "Découvrez d'autres types de balises dans la galerie de modèles de la communauté"
-- cherchez "Matomo"
+- Cherchez "Matomo"
 - Sélectionnez "Matomo Tracking Tag for Matomo Cloud" par matomo.org
-- Au niveau de la balise renseignez ensuite l'URL de votre instance Matomo `https://monsite.matomo.cloud`
+- Au niveau de la balise, renseignez ensuite l'URL de votre instance Matomo `https://monsite.matomo.cloud`
 
 Grâce à cette balise, vous aurez la possibilité de personnaliser facilement le code de suivi de base pour votre site.
 
-![Balise Template Matomo Dans Google Tag Manager](/src/assets/articles/balise-template-matomo.png)
+<Image src={baliseTemplate} alt="Balise template Matomo dans Google Tag Manager" />
 
-![Configuration Matomo dans Google Tag Manager](/src/assets/articles/configuration-balise-matomo.png)
+<Image src={configBalise} alt="Configuration Matomo dans Google Tag Manager" />
 
 ## Créer un déclencheur sur Google Tag Manager
 
@@ -79,7 +79,7 @@ Grâce à cette balise, vous aurez la possibilité de personnaliser facilement l
 
 En dessous de la configuration de la balise, cliquez sur le bloc déclencheur et **choisissez le déclencheur “All Pages”.**
 
-Attention, si vous êtes sur une **Single Page App ou une Progress Web App (SPA / PWA),** vous ne pourrez pas utiliser le déclencheur Page vue. Pourquoi ? Parce que votre application ne chargera une page vue que très rarement voir jamais, il faudra utiliser l'événement History Change. Le code de suivi sera d’ailleurs aussi impacté. Je prépare un article très prochainement sur le sujet.
+Attention, si vous êtes sur une **Single Page App ou une Progress Web App (SPA / PWA),** vous ne pourrez pas utiliser le déclencheur Page vue. Pourquoi ? Parce que votre application ne chargera une page vue que très rarement, voire jamais : il faudra utiliser l'événement History Change. Le code de suivi sera d’ailleurs aussi impacté. Je prépare un article très prochainement sur le sujet.
 
 ## Vérifier que la balise GTM se déclenche avec le mode prévisualisation
 
@@ -97,18 +97,18 @@ Si ce n’est pas le cas, reprenez les étapes ci-dessus, vous avez certainement
 
 ## Publier le conteneur Google Tag Manager
 
-Une fois votre balise et votre déclencheur paramétrés correctement, il faut réaliser une étape simple mais importante, qui est très souvent oublié quand on débute sur Google Tag Manager : **la publication de votre conteneur.**
+Une fois votre balise et votre déclencheur paramétrés correctement, il faut réaliser une étape simple mais importante, qui est très souvent oubliée quand on débute sur Google Tag Manager : **la publication de votre conteneur.**
 
 <Image src={publicationConteneur} alt="Publication de votre conteneur" />
 
-**Pensez à donner un nom de version et une description dans l’idéal.** En effet, Google Tag Manager est un outil qui permet de faire du versionning. Autrement dit, l’outil vous permettra de revenir sur une version antérieure, ce qui extrêmement pratique lorsque l’on fait une erreur au moment de la publication. Donc, pensez à détailler chaque version publiée, c’est un gain de temps non négligeable et croyez-moi, vous vous remercierez plus tard !
+**Pensez à donner un nom de version et une description dans l’idéal.** En effet, Google Tag Manager est un outil qui permet de faire du versioning. Autrement dit, l’outil vous permettra de revenir sur une version antérieure, ce qui est extrêmement pratique lorsque l’on fait une erreur au moment de la publication. Donc, pensez à détailler chaque version publiée, c’est un gain de temps non négligeable et croyez-moi, vous vous remercierez plus tard !
 
 ## Vérifier les visites en temps réel sur Matomo
 
-Pour vous assurer que le tracking fonctionne correctement. Rendez-vous dans la partie “temps réel” qui vous permettra de consulter les visites. Naviguez sur votre site, **vous devriez voir votre session et les différentes pages consultées** dans les petites icônes dossiers.
+Pour vous assurer que le tracking fonctionne correctement, rendez-vous dans la partie “temps réel” qui vous permettra de consulter les visites. Naviguez sur votre site, **vous devriez voir votre session et les différentes pages consultées** dans les petites icônes dossiers.
 
 <Image src={visiteTempsReel} alt="Visites en temps réel sur Matomo" />
 
-Attention, cette fonctionnalité n’est pas compatible si vous souhaitez [mettre en place le suivi sans consentement avec Matomo](/blog/tout-savoir-sur-les-rapports-personnalises-matomo).
+Attention, cette fonctionnalité n’est pas compatible si vous souhaitez [mettre en place le suivi sans consentement avec Matomo](/blog/comment-parametrer-matomo-pour-tracker-sans-consentement).
 
-Bravo ! votre code de suivi est en place et vous êtes prêt à suivre et à analyser le comportement de vos utilisateurs. J’espère que ce petit tutoriel est clair et qu’il vous a permis de mieux comprendre la mise en place du suivi de Matomo grâce à Google Tag Manager.
+Bravo ! Votre code de suivi est en place et vous êtes prêt à suivre et à analyser le comportement de vos utilisateurs. J’espère que ce petit tutoriel est clair et qu’il vous a permis de mieux comprendre la mise en place du suivi de Matomo grâce à Google Tag Manager.

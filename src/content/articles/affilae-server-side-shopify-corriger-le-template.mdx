@@ -20,7 +20,7 @@ Sur Shopify, en revanche, **le checkout change complètement la donne** : au mom
 
 Résultat, des conversions remontent sans le click ID `aecid`.
 
-la correction tient en deux lignes. Je vous explique comment le mettre en place.
+La correction tient en deux lignes. Je vous explique comment la mettre en place.
 
 ## Comment fonctionne le template Affilae Server-Side
 
@@ -46,7 +46,7 @@ Le serveur reçoit donc bien l'événement `purchase`… mais sans le cookie `_a
 Pour résoudre le problème depuis GTM, il faut :
 
 - lire le cookie `_ae_cid` côté navigateur
-- Pousser un paramètre comme `_ae_cid` dans l'évènement d'achat
+- pousser un paramètre comme `_ae_cid` dans l'évènement d'achat
 - Modifier la configuration du tag pour utiliser ce paramètre plutôt que le cookie
 - Modifier la logique de dépôt de cookie du template
 

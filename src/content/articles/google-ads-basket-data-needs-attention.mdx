@@ -23,7 +23,7 @@ Le problème lié aux données du panier sur les conversions Google Ads est cour
 
 D'abord, repartons sur les bases : que sont les données panier et à quoi servent-elles ?
 
-## À quoi servent les données paniers sur Google Ads ?
+## À quoi servent les données panier sur Google Ads ?
 
 Google Ads met à disposition, comme toutes les régies publicitaires, la possibilité de synchroniser son catalogue produit. Google Ads utilise un outil dédié : le Google Merchant Center.
 
@@ -59,7 +59,7 @@ La raison est simple : les données de votre dataLayer ne correspondent pas aux 
 
  <Callout type="info">
   **Le cas de figure le plus courant :**
-  - Vous utilisez des intégrations natives avec un format d'ID particulier (ex : Google & Youtube app sur Shopify pousse un id au format `Shopify_{countryCode}_{item_id}_{variant_id}`)
+  - Vous utilisez des intégrations natives avec un format d'ID particulier (ex : Google & Youtube app sur Shopify pousse un ID au format `shopify_{countryCode}_{item_id}_{variant_id}`)
  </Callout>
 
 ## Comment identifier le problème Basket data needs attention ?
@@ -72,7 +72,7 @@ Direction campaign > products
 
 <Figure src={campaignProducts} alt="Campaign products" caption={`Ici on peut voir que les ID des produits du Merchant Center contiennent shopify_fr_{item_id}_{variant_id}`} />
 
-Ensuite, cliquez sur le produit pour être redirigé sur l'url de votre produit sur le site.
+Ensuite, cliquez sur le produit pour être redirigé sur l'URL de votre produit sur le site.
 
 Clic droit > Inspecter > Network
 
@@ -120,7 +120,7 @@ dataLayer.push({
 </script>
 ```
 
-Il nous suffit alors de créer une variable javascript depuis GTM :
+Il nous suffit alors de créer une variable JavaScript depuis GTM :
 
 ```js
 // ici on utilise la variable {{countryCode}} qui reprend le code pays du site
@@ -137,7 +137,7 @@ function() {
 }
 ```
 
-Enfin ajoutons la variable dans le tag de conversion Google Ads sur GTM :
+Enfin, ajoutons la variable dans le tag de conversion Google Ads sur GTM :
 
 <Figure src={gtmVariable} alt="GTM variable" caption={`Ajoutez la variable depuis le tag de conversion Google Ads sur GTM`} />
 
@@ -186,7 +186,7 @@ Et... c'est tout ! Vérifions maintenant si tout fonctionne correctement.
 
 ### Vérifier les données panier en preview
 
-Après avoir réalisé les modifications, que ce soit en client side ou server-side, il vous suffit de réaliser une preview.
+Après avoir réalisé les modifications, que ce soit en client-side ou server-side, il vous suffit de réaliser une preview.
 
 Vous connaissez la chanson :
 
@@ -197,7 +197,7 @@ Réalisez une conversion Google Ads, comme un ajout panier par exemple, puis fil
 On retrouve le prix (54.99€), la quantité et l'item_id Google Ads avec le nouveau format !
 
 ```html
-item (54.99*1*shopify_fr_123456789_123456789***)
+item (54.99*1*shopify_fr_123456789_567891234***)
 ```
 
 Vous pouvez désormais publier les modifications. Après quelques jours, rendez-vous sur votre interface Google Ads pour vérifier le taux de correspondance :

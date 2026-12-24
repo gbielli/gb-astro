@@ -28,7 +28,7 @@ Le suivi sans consentement est possible sur Piwik Pro mais reste très contraign
 Les deux méthodes principales de Piwik Pro pour identifier un utilisateur et une session sont les suivantes :
 
 - **Utilisation des cookies des visiteurs** : c'est la mesure la plus précise. Elle permet de déposer des cookies (par exemple `pk_id` et `pk_ses`) sur le navigateur de l'utilisateur.
-- **ID de session ou Fingerprint** : c'est l'empreinte du navigateur d'un utilisateur. Cette mesure moins précise mène parfois à des "faux positifs", c'est-à-dire qu'elle associe parfois à tort des sessions à un seul utilisateur alors qu'il y en a en réalité plusieurs.
+- **ID de session ou Fingerprint** : c'est l'empreinte du navigateur d'un utilisateur. Cette mesure moins précise mène parfois à des "faux positifs", c'est-à-dire qu'elle associe à tort des sessions à un seul utilisateur alors qu'il y en a en réalité plusieurs.
 
 <Callout type="info">
 À savoir : si vous n'utilisez aucune de ces deux méthodes (cookie ou fingerprint) en mode anonyme, vous serez seulement capable d'identifier des événements. Au revoir les sessions et les utilisateurs !
@@ -71,9 +71,9 @@ Dans le cas où vous avez installé le conteneur de Piwik Pro et que vous compte
 
 Piwik Pro attend désormais un statut de consentement et comprend donc que vous n'utiliserez pas son Consent Manager.
 
-![Image.jpeg](https://res.craft.do/user/full/2728de17-7c2d-29e6-5635-5203f9cea622/doc/1DA05CDA-A491-4CB4-8903-70A5212E268B/17790228-7E92-4AA7-8D31-88A7F2FB20E3_2/2Genx7PUXqPL0Gv1HJcLWyy6Uift7NUkBoMhksDWxeQz/Image.jpeg)
+![Paramètres de confidentialité dans Piwik Pro](https://res.craft.do/user/full/2728de17-7c2d-29e6-5635-5203f9cea622/doc/1DA05CDA-A491-4CB4-8903-70A5212E268B/17790228-7E92-4AA7-8D31-88A7F2FB20E3_2/2Genx7PUXqPL0Gv1HJcLWyy6Uift7NUkBoMhksDWxeQz/Image.jpeg)
 
-![Image.jpeg](https://res.craft.do/user/full/2728de17-7c2d-29e6-5635-5203f9cea622/doc/1DA05CDA-A491-4CB4-8903-70A5212E268B/A2C737D2-3F78-4A7A-9E2A-CC6D14BDDAA6_2/Uzh9D4snwCThLljsWP9zSF0DMDGDrgKe3pVn1QX2QiUz/Image.jpeg)
+![Paramètres du consentement dans Piwik Pro](https://res.craft.do/user/full/2728de17-7c2d-29e6-5635-5203f9cea622/doc/1DA05CDA-A491-4CB4-8903-70A5212E268B/A2C737D2-3F78-4A7A-9E2A-CC6D14BDDAA6_2/Uzh9D4snwCThLljsWP9zSF0DMDGDrgKe3pVn1QX2QiUz/Image.jpeg)
 
 ### Configurer la mesure hybride avec l'API du Consent Manager de Piwik Pro
 
@@ -139,7 +139,7 @@ Si l'utilisateur accepte les cookies Piwik Pro, nous allons configurer le consen
 ```
 
 <Callout type="info">
-À la place de l'objet 'analytics', vous pouvez également utiliser d'autres consent type comme 'user_feedback','marketing_automation','remarketing', 'conversion_tracking', 'ab_testing_and_personalization'.
+À la place de l'objet 'analytics', vous pouvez également utiliser d'autres types de consentement (consent types) comme 'user_feedback', 'marketing_automation','remarketing', 'conversion_tracking', 'ab_testing_and_personalization'.
 </Callout>
 
 ## Gérer le consentement avec le JavaScript Tracking API de Piwik Pro
@@ -210,15 +210,15 @@ Nous allons maintenant nous assurer que **le consentement est bien envoyé au bo
 
 ### Recetter l'API du Consent Manager Piwik Pro
 
-Clique droit, inspecter, onglet <u>Applications -> Cookies -> filtrez sur ppms</u>
+Clic droit, inspecter, onglet <u>Application -> Cookies -> filtrez sur ppms</u>
 
-Vous devriez voir un cookie first-party (déposé sur votre domaine). La valeur du statut doit inclure `0` si aucun consentement n'a été donné, `-1` si l'utilisateur a refusé le suivi. Et `1` si l'utilisateur a accepté le suivi.
+Vous devriez voir un cookie first-party (déposé sur votre domaine). La valeur du statut doit inclure `0` si aucun consentement n'a été donné, `-1` si l'utilisateur a refusé le suivi, et `1` si l'utilisateur a accepté le suivi.
 
 <Image src={ppms_privacy} alt="ppms_privacy" />
 
 ### Vérifier le temps d'expiration du cookie pk_id
 
-Clique droit, inspecter, onglet <u>Applications -> Cookies -> filtrer sur pk_id</u>
+Clic droit, inspecter, onglet <u>Application -> Cookies -> filtrer sur pk_id</u>
 
 Peu importe la solution que vous utilisez, les deux setups doivent permettre de voir un cookie first-party (déposé sur votre domaine). Si l'utilisateur n'a pas encore donné son consentement ou a refusé, l'expiration doit avoir lieu dans 30 minutes. Si l'utilisateur a accepté le suivi, le temps d'expiration devrait être de 13 mois.
 

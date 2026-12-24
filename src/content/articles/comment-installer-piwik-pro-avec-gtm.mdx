@@ -33,9 +33,9 @@ Prenez un petit café, posez-vous confortablement et laissez-moi vous expliquer 
 
 ## Intégration du code de suivi Piwik Pro sur GTM
 
-Il existe deux façons pour intégrer Piwik Pro :
+Il existe deux façons d'intégrer Piwik Pro :
 
-- **La méthode classique** qui consiste à initier le conteneur Tag manager de Piwik Pro, c'est ce code que propose Piwik par défaut pour l'intégration par GTM.
+- **La méthode classique** qui consiste à initialiser le conteneur Tag Manager de Piwik Pro. C'est ce code que propose Piwik par défaut pour l'intégration par GTM.
 - **La méthode personnalisée** qui intègre uniquement la partie analytics
 
 ### Intégration classique
@@ -68,7 +68,7 @@ détecter les changements de page.
 
 Toutefois, si vous ne comptez pas utiliser le consent manager de Piwik Pro (ou son API), ni le tag manager, il est possible d'intégrer plus simplement le code de suivi. Cela vous permettra notamment d'éviter d'être pollué par les évènements Piwik Pro natifs depuis Google Tag Manager.
 
-Exemple de code suivi, où il faudra renseigner :
+Exemple de code de suivi, où il faudra renseigner :
 
 - votre nom de conteneur (nom-conteneur.piwik.pro)
 - votre id de site (disponible dans "Administration" > "Sites et applications")
@@ -96,7 +96,7 @@ Exemple de code suivi, où il faudra renseigner :
 
 ## Envoyer des dimensions personnalisées à Piwik Pro
 
-Maintenant que l'on sait comment intégrer le suivi de base Piwik Pro, allons maintenant un peu plus loin. Imaginons que vous poussez dans le dataLayer certaines informations avant chaque page vue. Par exemple, si vous avez un blog, vous aimeriez connaître la catégorie de la page, ou encore le statut de l'utilisateur (premium, free, etc.).
+Maintenant que l'on sait comment intégrer le suivi de base Piwik Pro, allons maintenant un peu plus loin. Imaginons que vous poussiez dans le dataLayer certaines informations avant chaque page vue. Par exemple, si vous avez un blog, vous aimeriez connaître la catégorie de la page, ou encore le statut de l'utilisateur (premium, free, etc.).
 
 Voici un exemple de code pour pousser ces informations dans le dataLayer, **l'événement doit être envoyé très tôt et avant la page vue sur Google Tag Manager** :
 
@@ -184,8 +184,8 @@ Partons du principe que nous recevons déjà un évènement submit_newsletter da
 
 <Callout type="info">
   Attention, **si vous souhaitez ajouter des dimensions personnalisées sans
-  ajouter de valeur pour l'évènement**, vous devez quand même garder l'argument
-  de la méthode vide `, ,`.
+  ajouter de valeur pour l'évènement**, vous devez quand même conserver l'argument
+  vide `, ,` de la méthode.
 </Callout>
 
 ## Envoyer des objectifs à Piwik Pro
@@ -193,7 +193,7 @@ Partons du principe que nous recevons déjà un évènement submit_newsletter da
 Il est aussi possible d'envoyer des objectifs à Piwik Pro. Vous avez deux possibilités pour définir des objectifs dans Piwik Pro :
 
 - **Configuration automatique** : vous pouvez définir un objectif sur la base d'une URL ou d'un évènement personnalisé par exemple
-- **Configuration manuelle** : Envoyer directement l'objectif avec la méthode `trackGoal`
+- **Configuration manuelle** : envoyer directement l'objectif avec la méthode `trackGoal`
 
 Voici un exemple de code pour envoyer l'objectif avec la méthode trackGoal depuis Google Tag Manager :
 
@@ -212,7 +212,7 @@ L'avantage principal de passer par cette méthode, c'est qu'elle vous permet de 
 
 ## Configurer le user ID pour Piwik Pro
 
-À partir du moment où votre utilisateur est connecté, vous pouvez pousser le `user_id` à Piwik Pro. Dans notre exemple, notre équipe de développeur (toujours très réactive) complète notre preload_data avec les paramètres suivants :
+À partir du moment où votre utilisateur est connecté, vous pouvez pousser le `user_id` à Piwik Pro. Dans notre exemple, notre équipe de développeurs (toujours très réactive) complète notre preload_data avec les paramètres suivants :
 
 - user_id
 - is_logged
@@ -251,7 +251,7 @@ Si l'utilisateur décide de se déconnecter, Piwik Pro conseille d'utiliser la m
 ```
 
 <Callout type="info">
-L'utilisation de la méthode 'resetUserId' est uniquement nécessaire s'il n'y pas de rechargement de page au moment de logout. Dans tous les cas, ça reste une bonne pratique de le faire.
+L'utilisation de la méthode 'resetUserId' est uniquement nécessaire s'il n'y a pas de rechargement de page au moment du logout. Dans tous les cas, ça reste une bonne pratique de le faire.
 </Callout>
 
 ## Recetter les évènements et les dimensions personnalisées sur Piwik Pro
@@ -263,11 +263,11 @@ L'utilisation de la méthode 'resetUserId' est uniquement nécessaire s'il n'y p
 
 ### Depuis le network de votre navigateur
 
-Clique droit, puis "Inspecter". Dans l'onglet "Network", recherchez les appels en filtrant avec `ppms`. Vous devriez voir tous les hits partir vers Piwik Pro et les status. Cliquez sur chacun des hits et regarder dans le sous-onglet "payload" pour voir les données envoyées.
+Clic droit, puis "Inspecter". Dans l'onglet "Network", recherchez les appels en filtrant avec `ppms`. Vous devriez voir tous les hits partir vers Piwik Pro et les statuts. Cliquez sur chacun des hits et regardez dans le sous-onglet "payload" pour voir les données envoyées.
 
 <Image src={debugmode} alt="Recetter les évènements et les dimensions personnalisées sur Piwik Pro" />
 
-Voici un petit tableau des paramètres qui nous intéresse:
+Voici un petit tableau des paramètres qui nous intéressent :
 
 | Paramètre      | Description                            |
 | -------------- | -------------------------------------- |

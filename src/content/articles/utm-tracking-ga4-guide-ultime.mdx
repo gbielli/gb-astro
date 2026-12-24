@@ -29,7 +29,7 @@ Un paramètre UTM ("Urchin Tracking Module") est un paramètre ajouté à une UR
 
 GA4 n'est pas le seul outil à les lire — Matomo, Piwik Pro et bien d'autres les supportent nativement — mais c'est la façon dont GA4 les interprète pour construire son attribution qui va nous intéresser ici.
 
-Il existe sept standards UTM :
+Il existe sept paramètres UTM standards :
 
 | Paramètre                        | Rôle                                 | Exemple                  |
 | -------------------------------- | ------------------------------------ | ------------------------ |
@@ -87,22 +87,22 @@ GA4 met à disposition différents types de dimensions, par exemple :
 - session source / medium
 - Session **manual** source / medium
 
-La différence entre ces deux types de dimensions est principalement liée aux régies Google (Google Ads, Floodlight..). Je vous explique.
+La différence entre ces deux types de dimensions est principalement liée aux régies Google (Google Ads, Floodlight…). Je vous explique.
 
 En fonction de la dimension sélectionnée, GA4 va appliquer un ordre de priorité sur les critères d'attribution :
 
 Pour les rapports de trafic par défaut (dimension `default channel group`) et les dimensions "classiques" (Session source/medium | First user source/medium | source/medium, etc..), GA4 applique la priorité suivante :
 
-- Si votre propriété Google Ads est connecté et que l'auto-tagging est activée, les données seront **récupérées depuis les campagnes Google Ads** grâce à la présence du clic publicitaire (GCLID) dans l'URL sans prendre en compte les UTM.
+- Si votre compte Google Ads est connecté et que l'auto-tagging est activé, les données seront **récupérées depuis les campagnes Google Ads** grâce à la présence du clic publicitaire (GCLID) dans l'URL sans prendre en compte les UTM.
 - Si l'auto-tagging n'est pas activé ou absent, c'est **l'ensemble des UTM qui définiront l'attribution**.
-- Si l'auto tagging et les UTM sont absents, GA4 se basera sur le referrer de la page et/ou l'attribution des sessions précédentes.
+- Si l'auto-tagging et les UTM sont absents, GA4 se basera sur le referrer de la page et/ou l'attribution des sessions précédentes.
 - En dernier lieu et à défaut, la source de trafic sera définie en (direct).
 
  <Callout type="info">
- Une mauvaise gestion des UTM peut donc vous mener à son lot de **trafic direct** mais également de **trafic unassigned**, même si le paramètre est techniquement présent. J'ai détaillé ce sujet dans un article dédié au [trafic unassigned GA4](/blog/trafic-unassigned-ga4-9-raisons-et-comment-le-resoudre).
+ Une mauvaise gestion des UTM peut donc vous apporter son lot de **trafic direct** mais également de **trafic unassigned**, même si le paramètre est techniquement présent. J'ai détaillé ce sujet dans un article dédié au [trafic unassigned GA4](/blog/trafic-unassigned-ga4-9-raisons-et-comment-le-resoudre).
 </Callout>
 
-À contrario, toutes **les dimensions comprenant "manuel" vont prioriser les UTM à la logique de l'auto-tagging**.
+A contrario, toutes **les dimensions comprenant "manuel" vont faire primer les UTM sur la logique de l'auto-tagging**.
 
 GA4 ne reconnaît que les ID publicitaires des outils Google (Google Ads, Floodlight...), donc les UTM restent le seul moyen de suivre les autres régies publicitaires comme Meta ou TikTok par exemple.
 
@@ -112,7 +112,7 @@ GA4 ne reconnaît que les ID publicitaires des outils Google (Google Ads, Floodl
 
 ## UTM : Canaux par défaut et personnalisés GA4
 
-En dehors de la spécificité Google Ads avec l'auto-tagging, GA4 regroupe donc automatiquement vos sessions dans des **groupes de canaux par défaut** (Paid Search, Paid Social, Organic Search, Email..) en fonction de `utm_source`, `utm_medium`, et parfois `utm_campaign`.
+En dehors de la spécificité Google Ads avec l'auto-tagging, GA4 regroupe donc automatiquement vos sessions dans des **groupes de canaux par défaut** (Paid Search, Paid Social, Organic Search, Email…) en fonction de `utm_source`, `utm_medium`, et parfois `utm_campaign`.
 
 Voici l'ensemble des règles UTM pour faire correspondre votre trafic aux bons canaux marketing GA4 :
 
@@ -128,9 +128,9 @@ Voici l'ensemble des règles UTM pour faire correspondre votre trafic aux bons c
 | Paid Other                | Medium matchant `^(.*cp.*\|ppc\|retargeting\|paid.*)$`                                                                                                                                                                                        |
 | Organic Shopping          | Source matchant une liste de sites de shopping <br /> **OU** <br /> Campagne matchant `^(.*shop\|shopping.*)$` <br /> _(ex : utm_campaign=shopping-catalogue, sans medium payant)_                                                            |
 | Organic Social            | Source plateforme sociale <br /> **OU** <br /> Medium = `social`, `social-network`, `social-media` ou `sm`                                                                                                                                    |
-| Organic Video             | Source plateforme vidéo <br /> **OU** <br /> Medium contient la regex ^(._video._)$ <br /> _(ex : video, video-ads) _                                                                                                                         |
+| Organic Video             | Source plateforme vidéo <br /> **OU** <br /> Medium contient la regex `^(.*video.*)$` <br /> _(ex : video, video-ads)_                                                                                                                         |
 | Organic Search            | Source moteur de recherche (liste SOURCE_CATEGORY_SEARCH) <br /> **OU** <br /> Medium = `organic`                                                                                                                                             |
-| AI Assistant              | Medium = `ai-assistant` <br /> \_                                                                                                                                                                                                             |
+| AI Assistant              | Medium = `ai-assistant`                                                                                                                                                                                                              |
 | Referral                  | Medium = `referral`, `app` ou `link`                                                                                                                                                                                                          |
 | Email                     | Source **OU** Medium = `email`, `e-mail` ou `e_mail`                                                                                                                                                                                          |
 | Affiliates                | Medium = `affiliate`                                                                                                                                                                                                                          |
@@ -140,13 +140,13 @@ Voici l'ensemble des règles UTM pour faire correspondre votre trafic aux bons c
 
 Si pour une raison d'harmonisation ou toute autre raison obscure, vous ne souhaitez pas modifier vos UTM pour les faire correspondre à ce que GA4 attend, il existe une solution.
 
-GA4 permet de créer **groupes de canaux personnalisés**, accessibles depuis **Admin > Affichage des données > Groupes de canaux**.
+GA4 permet de créer des **groupes de canaux personnalisés**, accessibles depuis **Admin > Affichage des données > Groupes de canaux**.
 
 Vous pourrez y définir vos propres règles de correspondance en fonction de la nomenclature de vos UTM.
 
 <Figure src={ga4GroupesCanaux} alt="création d'un groupe de canaux personnalisé dans ga4" caption={`Ici vous pouvez redéfinir pour chaque canal de nouvelles règles`}  />
 
-Assez parlé de GA4, il est temps de vous expliquer **comment paramètrer vos UTM à la perfection sur chacune des régies publicitaires.**
+Assez parlé de GA4, il est temps de vous expliquer **comment paramétrer vos UTM à la perfection sur chacune des régies publicitaires.**
 
 ## Paramétrer les UTM sur Google Ads
 
@@ -178,19 +178,19 @@ Voici ma recommandation pour que GA4 attribue proprement le canal "Paid Search" 
 ```
 
 - **`utm_source=google`** : statique, toujours en minuscules.
-- **`utm_medium=cpc`** : la seule valeur que GA4 reconnaît pour "Paid Search".
+- **`utm_medium=cpc`** : la valeur standard que GA4 reconnaît pour "Paid Search".
 - **`utm_campaign={campaignid}`** : l'ID numérique de la campagne, à défaut d'avoir le nom de la campagne
 - **`utm_content={creative}`** : identifie précisément quel visuel ou texte performe.
 - **`utm_term={keyword}_{matchtype}`** : précieux pour analyser vos requêtes Search dans GA4.
 - **`utm_source_platform={network}`** : intéressant pour connaître le réseau de diffusion
 
 <Callout type="info">
- Je ne traite pas le sujet ici, mais il existe des scripts Google Ads qui peuvent permettre de récupérer le nom d'une campagne, plutôt que son ID pour utm_campaign
+ Je ne traite pas le sujet ici, mais il existe des scripts Google Ads qui peuvent permettre de récupérer le nom d'une campagne, plutôt que son ID pour utm_campaign.
 </Callout>
 
 ## Paramétrer les UTM sur Meta Ads
 
-Meta utilise les variables dynamiques avec des **double accolades** :
+Meta utilise les variables dynamiques avec des **doubles accolades** :
 
 | Variable               | Ce qu'elle retourne                           |
 | ---------------------- | --------------------------------------------- |
@@ -201,7 +201,7 @@ Meta utilise les variables dynamiques avec des **double accolades** :
 | `{{ad.id}}`            | ID de l'annonce                               |
 | `{{site_source_name}}` | Source du placement : `fb`, `ig`, `msg`, `an` |
 
-Pour configurer ses UTM, rendez-vous dans la section **Suivi → Paramètres d'URL**, tout en en bas de la configuration de l'annonce.
+Pour configurer ses UTM, rendez-vous dans la section **Suivi → Paramètres d'URL**, tout en bas de la configuration de l'annonce.
 
 <Figure src={metaAdsUrlParameters} alt="paramètres url dans meta ads manager" caption={`Pour gagner du temps, on peut sélectionner plusieurs annonces en même temps et modifier les UTM`} />
 
@@ -209,10 +209,10 @@ Pour que GA4 attribue correctement vos campagnes dans "Paid Social", voici ma re
 
 - **`utm_source=meta`** : statique.
 - **`utm_medium=paid-social`** : permet de matcher avec Paid Social
-- **`utm_campaign={{campaign.name}}`** : Le nom de votre campagne Meta
+- **`utm_campaign={{campaign.name}}`** : le nom de votre campagne Meta
 - **`utm_content={{ad.name}}`** : identifie l'annonce précise qui performe.
 - **`utm_id={{campaign.id}}`** : utile pour avoir une clé de réconciliation pour l'import de coût sur GA4
-- **`utm_source_platform={{site_source_name}}`** : intéressant pour connaître le réseau de diffusion (Instagram, Messenger, Facebook..)
+- **`utm_source_platform={{site_source_name}}`** : intéressant pour connaître le réseau de diffusion (Instagram, Messenger, Facebook…)
 
 Voici à quoi ressemble l'URL finale :
 
@@ -221,7 +221,7 @@ Voici à quoi ressemble l'URL finale :
 ```
 
 <Callout type='info'>
-Si vous souhaitez avoir le détail des types de placements facilement, vous pouvez toujours opter pour utm_medium=`paid-{{placement}}`. Les rapports source/support seront plus détaillés. Vous gagnez en granularité, mais vous perdez lisibilité sur la vue d'ensemble.
+Si vous souhaitez avoir le détail des types de placements facilement, vous pouvez toujours opter pour utm_medium=`paid-{{placement}}`. Les rapports source/support seront plus détaillés. Vous gagnez en granularité, mais vous perdez en lisibilité sur la vue d'ensemble.
 </Callout>
 
 ## Paramétrer les UTM sur TikTok Ads
@@ -261,7 +261,7 @@ Et voilà ce que ça donne dans une URL :
 
 ## Paramétrer les UTM sur Snapchat Ads
 
-Pour ces variables dynamiques, Snapchat reprend la syntaxe des **double accolades** de Meta :
+Pour ces variables dynamiques, Snapchat reprend la syntaxe des **doubles accolades** de Meta :
 
 | Variable                | Ce qu'elle retourne             |
 | ----------------------- | ------------------------------- |
@@ -307,7 +307,7 @@ Google Sheets, Notion, peu importe le support.
 Ce qui compte, c'est que toutes les équipes susceptibles de travailler sur vos campagnes pub, emailing ou sur votre site web s'y réfèrent.
 
 <Callout type='info'>
-Prenez le temps d'échanger sur le sujet avec vos développeurs. Il arrive parfois que des logiques UTM soient historiquement implémentées avec le mauvais format ou au mauvais endroit (comme les emails transactionnels, emails de création de compte, etc..)
+Prenez le temps d'échanger sur le sujet avec vos développeurs. Il arrive parfois que des logiques UTM soient historiquement implémentées avec le mauvais format ou au mauvais endroit (comme les emails transactionnels, emails de création de compte, etc.)
 </Callout>
 
 ## Conclusion
@@ -318,4 +318,4 @@ C'est aussi et avant tout une **stratégie collective** qui a besoin d'être par
 
 **C'est un investissement dans le temps**. De mon expérience, il est beaucoup moins coûteux (dans tous les sens du terme) de définir sa structure UTM par outil et de faire toutes les vérifications nécessaires, plutôt que de se rendre compte 2 ans plus tard, que vos analyses étaient faussées ou incomplètes.
 
-Sachez enfin que certains CRM (ex: Hubspot) et autres outils connectés à vos régies peuvent centraliser le paramètrage des UTM. Un gain de temps intéressant en fonction votre stack technique.
+Sachez enfin que certains CRM (ex: Hubspot) et autres outils connectés à vos régies peuvent centraliser le paramétrage des UTM. Un gain de temps intéressant en fonction de votre stack technique.
