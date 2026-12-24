@@ -1,5 +1,5 @@
 ---
-title: "Intelligence Tracking Prevention (ITP) de Safari : Tout ce que vous devez savoir en 2026"
+title: "Intelligent Tracking Prevention (ITP) de Safari : tout ce que vous devez savoir en 2026"
 description: "L'histoire a commencé en 2017, l'année où Safari a déployé pour la première fois l'Intelligent Tracking Prevention (ITP). Nous allons voir quelles limitations ont été mises en place et dans quelle mesure elles impactent votre suivi analytique et publicitaire."
 author: "Guillaume BIELLI"
 date: "2026-03-11"
@@ -21,15 +21,15 @@ import requeteHttp from "@/assets/articles/itp/requete-http.jpg";
 
 En juin 2017, Apple annonce **l'Intelligent Tracking Prevention (ITP)** 1.0 à la WWDC. ITP, c'est une solution de machine-learning on-device (sur l'appareil de l'utilisateur) qui permet de **limiter le suivi d'un utilisateur et de protéger sa vie privée.**
 
-Cette initiative a marqué le début d'une nouvelle ère : celle de la **limitation de la traçabilité sur le web**, en particulier pour les navigateurs basés sur Webkit (Safari, iOS, ipadOS).
+Cette initiative a marqué le début d'une nouvelle ère : celle de la **limitation de la traçabilité sur le web**, en particulier pour les navigateurs basés sur Webkit (Safari, iOS, iPadOS).
 
-Ces restrictions s'appliquent donc sur Safari depuis macOS mais **également sur tous les navigateurs depuis iOS, ipadOS**. Qu'ils utilisent Safari ou non, les navigateurs "tiers" disponibles sur ces appareils ont été développés dans un environnement encadré par Apple et sont donc soumis aux mêmes restrictions : **WebKit**.
+Ces restrictions s'appliquent donc sur Safari depuis macOS mais **également sur tous les navigateurs depuis iOS, iPadOS**. Qu'ils utilisent Safari ou non, les navigateurs "tiers" disponibles sur ces appareils ont été développés dans un environnement encadré par Apple et sont donc soumis aux mêmes restrictions : **WebKit**.
 
 La version de 2017 ne vise que les domaines que Safari identifie comme capables de suivre l'utilisateur d'un site à l'autre. Leurs cookies ne sont utilisables en contexte tiers que dans les 24 heures suivant une interaction avec le domaine. Au-delà, ils sont cloisonnés site par site, puis supprimés si aucune interaction n'a lieu pendant 30 jours. Elle visait principalement à limiter le tracking des outils publicitaires (Facebook, Google, etc.), qui grâce aux cookies tiers étaient en mesure de suivre et de connaître de façon extrêmement précise le profil des utilisateurs au départ de leurs publicités.
 
-Qui dit meilleures identifications par les régies publicitaires dit implicitement meilleures résultats obtenus sur les publicités pour les annonceurs.
+Qui dit meilleure identification par les régies publicitaires dit implicitement meilleurs résultats obtenus sur les publicités pour les annonceurs.
 
-Aujourd'hui, ces premières limitations de l'ITP en 2017, bien que très sérieuses à l'époque, prête presque à sourire tant les restrictions se sont renforcées depuis.
+Aujourd'hui, ces premières limitations de l'ITP en 2017, bien que très sérieuses à l'époque, prêtent presque à sourire tant les restrictions se sont renforcées depuis.
 
 À cette période, la limitation des cookies tiers n'affectait "que" les plateformes publicitaires et par effet de bord les annonceurs qui s'appuyaient sur ces plateformes.
 
@@ -37,7 +37,7 @@ En 2026 et ce depuis plusieurs années, **tous les sites web, du petit commerça
 
 Et lorsque l'on sait qu'en 2024, les utilisateurs d'iPhone représentent 52 % des 18-24 ans et 33 % des 25-39 ans (source [CREDOC](https://www.arcep.fr/uploads/tx_gspublication/barometre-du-numerique_edition_2025_RAPPORT_mars2025.pdf)), on peut difficilement ignorer le sujet.
 
-Nous allons donc voir chaque limitation de l'Intelligence Tracking Prevention en détail.
+Nous allons donc voir chaque limitation de l'Intelligent Tracking Prevention en détail.
 
 ## Comprendre la communication entre votre navigateur et les services tiers
 
@@ -45,13 +45,13 @@ Avant d’entrer dans le vif du sujet, un mot sur la manière dont **votre navig
 
 Lorsque vous visitez un site web, votre navigateur échange des informations avec différents services via le protocole HTTP (Hypertext Transfer Protocol).
 
-Chaque requête HTTP correspond à une communication entre votre navigateur et un serveur, que ce soit le votre ou un service tiers.
+Chaque requête HTTP correspond à une communication entre votre navigateur et un serveur, que ce soit le vôtre ou un service tiers.
 
 **Ces requêtes peuvent transmettre des paramètres et des cookies présents sur votre navigateur**, et peuvent également déposer des cookies en réponse. Par exemple, Google peut y déposer ses propres cookies pour enrichir votre profil publicitaire.
 
 Il existe donc deux façons de déposer un cookie :
 
-- La première façon est de déposer le cookie depuis le navigateur de l'utilisateur, souvent depuis une libraire chargé sur le site, on parle alors de cookie Javascript (document.cookie).
+- La première façon est de déposer le cookie depuis le navigateur de l'utilisateur, souvent depuis une librairie chargée sur le site, on parle alors de cookie JavaScript (document.cookie).
 - La deuxième façon est de déposer le cookie depuis un serveur, en réponse à une communication avec le navigateur (set cookie), comme celui qui héberge le site web, pour simplifier on parlera de cookie serveur.
 
 Cette distinction a son importance puisque Safari n'applique pas les mêmes restrictions pour ces deux types de cookies.
@@ -66,7 +66,7 @@ Concrètement, dans le cas d’un service comme Google, comme nous l’avons vu 
 
 En revanche, il ne peut plus lire les cookies disponibles sur votre site qu’il aurait lui-même déposés dans votre navigateur auparavant, ni en déposer de nouveaux pour enrichir votre profil.
 
-Quelques exceptions "temporaires" selon Safari existent, notamment via l'accès au Storage Access API. Retenez simplement que ces exceptions ne fonctionnent pas pour les trackers identifiés par Safari.
+Quelques exceptions, "temporaires" selon Safari, existent, notamment via l'accès au Storage Access API. Retenez simplement que ces exceptions ne fonctionnent pas pour les trackers identifiés par Safari.
 
 <Image src={cookieTiers} alt="Lecture des cookies tiers" />
 
@@ -74,7 +74,7 @@ Prenons un cas concret : je navigue sur Google Chrome et je réalise une recherc
 
 Si l’on fait ensuite un détour par la console du navigateur (clic droit → Inspecter → Application → Cookies), sur le site nike.com, on peut voir qu’un certain nombre de cookies ont été déposés par Google.
 
-Les requêtes Google retourne également une réponse qui contient aussi des cookies à redéposer sur le navigateur, il continue donc de récupérer du contexte sur la navigation de l'utilisateur.
+Les requêtes vers Google retournent également une réponse qui contient des cookies à redéposer sur le navigateur : Google continue donc de récupérer du contexte sur la navigation de l'utilisateur.
 
 Dans sa politique de confidentialité, Google indique que ces cookies sont utilisés à des fins de suivi analytique et publicitaire. Voici deux cookies qui illustrent bien cette finalité :
 
@@ -83,19 +83,19 @@ Dans sa politique de confidentialité, Google indique que ces cookies sont utili
 | NID    | 2 ans        | Cookie analytique et publicitaire déposé dans le cadre d’une recherche Google.                                                                          |
 | IDE    | 13 mois      | Cookie publicitaire utilisé pour présenter des annonces Google sur des sites n’appartenant pas à Google et pour personnaliser les publicités affichées. |
 
-Tout cela fonctionne tant que les cookies tiers sont autorisés. Avec **l'Intelligence Tracking Prevention (ITP)** de Safari, cette mécanique classique de suivi publicitaire côté navigateur se retrouve complètement coursircuitée.
+Tout cela fonctionne tant que les cookies tiers sont autorisés. Avec **l'Intelligent Tracking Prevention (ITP)** de Safari, cette mécanique classique de suivi publicitaire côté navigateur se retrouve complètement court-circuitée.
 
 Google ou tout autre service tiers ne récupèrent donc plus ce précieux contexte.
 
-## Limitation 2 : Suppression des cookies déposés par le navigateur à 7 jours
+## Limitation 2 : Suppression des cookies déposés par le navigateur après 7 jours
 
-Ce n'est pas tout, **ITP va également limiter la durée de vie de tous les cookies déposés par le navigateur**, même en first-party, c'est à dire même lorsque le cookie est déposé par le domaine visité par l'utilisateur.
+Ce n'est pas tout, **ITP va également limiter la durée de vie de tous les cookies déposés par le navigateur**, même en first-party, c'est-à-dire même lorsque le cookie est déposé par le domaine visité par l'utilisateur.
 
 Prenons un cas concret :
 
-- Un utilisateur visite votre site web depuis la barre de recherche Safari. **tous les cookies Javascript créés lors de cette visite seront supprimés après 7 jours sans interaction de l'utilisateur sur ce site**.
+- Un utilisateur visite votre site web depuis la barre de recherche Safari. **Tous les cookies JavaScript créés lors de cette visite seront supprimés après 7 jours sans interaction de l'utilisateur sur ce site**.
 
-En d'autres termes, tous les cookies déposés sur votre domaine (en first-party) permettant à un service tiers d'identifier un utilisateur en déposant des cookies sont voués à disparaître après 7 jours sur Safari. Cette suppression impactera par exemple :
+En d'autres termes, tous les cookies déposés sur votre domaine (en first-party) permettant à un service tiers d'identifier un utilisateur sont voués à disparaître après 7 jours sur Safari. Cette suppression impactera par exemple :
 
 - votre suivi publicitaire & analytique à plus de 7 jours
 - votre bannière de consentement, qui aura perdu le choix de l'utilisateur sur cette même durée
@@ -109,21 +109,21 @@ Et s'il vous venait à l'esprit d'utiliser les autres moyens de stockage pour co
 - SessionStorage
 - Service Worker registrations et cache
 
-En conséquence, les régies publicitaires perdent en efficacité sur le ciblage, l'attribution et la connaissance des audiences. L'outil analytique perd sa capacité à suivre un utilisateur dans le temps en surestimant les utilisateurs, et ayant une attribution au scope utilisateur tronquée.
+En conséquence, les régies publicitaires perdent en efficacité sur le ciblage, l'attribution et la connaissance des audiences. L'outil analytique perd sa capacité à suivre un utilisateur dans le temps en surestimant le nombre d'utilisateurs, avec une attribution au scope utilisateur tronquée.
 
-## Limitation 3 : Suppressions des cookies après 24h pour les campagnes publicitaires
+## Limitation 3 : Suppression des cookies après 24h pour les campagnes publicitaires
 
-**ITP profite d'un système qui détecte les décorations d'URL contenant des identifiants publicitaires** (clicks ID comme le `gclid`, `fbclid`, etc.).
+**ITP profite d'un système qui détecte les décorations d'URL contenant des identifiants publicitaires** (click IDs comme le `gclid`, `fbclid`, etc.).
 
 Imaginons le parcours d'un utilisateur :
 
-- Henry navigue sur facebook.com et clique sur une publicité qui met en avant un produit sur nike.com
+- Henry navigue sur google.com et clique sur une publicité qui met en avant un produit sur nike.com
 - Henry est redirigé vers `nike.com/?gclid=1234` (le `gclid` est le Click ID de Google Ads)
 - La librairie Javascript de Google présente sur nike.com permet à Google de déposer le cookie first-party \_gcl_au (et autres gcl\_\*) contenant la valeur 1234.
 
 <Image src={GoogleAdsGclid} alt="Google Ads gclid" />
 
-Dans ce cas de figure, ITP détecte alors que le script Google, qui est responsable du dépôt du gclid est un cross-domain tracker et qu'il dépose un identifiant publicitaire à cette fin. Par conséquent, **le cookie \_gcl_au et tous les autres cookies déposés par le navigateur sur cette page d'atterrissage seront limités à 24h.** — c'est la **double peine** : pour votre régie, mais aussi pour tous les autres cookies déposés par vos outils en Javascript.
+Dans ce cas de figure, ITP détecte alors que le script Google, qui est responsable du dépôt du gclid, est un cross-domain tracker et qu'il dépose un identifiant publicitaire à cette fin. Par conséquent, **le cookie \_gcl_au et tous les autres cookies déposés par le navigateur sur cette page d'atterrissage seront limités à 24h** — c'est la **double peine** : pour votre régie, mais aussi pour tous les autres cookies déposés par vos outils en Javascript.
 
 <Callout type="info">
   Pour déterminer un domaine lié au cross-domain tracking, Safari utilise un algorithme on-device (sur le navigateur de l'utilisateur) qui analyse la récurrence des requêtes vers les mêmes domaines sur différents sites web. Par exemple, la librairie Google se trouve sur la plupart des sites visités par l'utilisateur, il y aura donc une forte probabilité que ce domaine soit catégorisé comme cross-domain tracker.
@@ -139,7 +139,7 @@ C'est évidemment un cas d'usage que Safari a parfaitement anticipé.
 
 Pour comprendre comment cette restriction s'applique, il faut s'intéresser à deux concepts un poil techniques : le **third-party IP address cloaking** et le **CNAME cloaking**.
 
-Pour le third-party IP address cloaking, L'ITP vérifie si la première moitié de l'IP de mon domaine (par exemple guillaumebielli.fr) correspond à l'IP du serveur qui a déposé le cookie (imaginons tracking.guillaumebielli.fr).
+Pour le third-party IP address cloaking, l'ITP vérifie si la première moitié de l'IP de mon domaine (par exemple guillaumebielli.fr) correspond à l'IP du serveur qui a déposé le cookie (imaginons tracking.guillaumebielli.fr).
 
 Si les 16 premiers bits de ces deux IP ne correspondent pas, le cookie est limité à 7 jours.
 
@@ -147,7 +147,7 @@ Si les 16 premiers bits de ces deux IP ne correspondent pas, le cookie est limit
 
 **L'ITP va également détecter le CNAME cloaking**, cette méthode consiste à masquer un serveur tiers derrière un sous-domaine first-party via une redirection DNS.
 
-En ajoutant une entrée CNAME depuis mon fournisseur de domaine, je peux associer un sous domaine (tracking.guillaumebielli.fr) à un service externe, comme un serveur de tracking Stape par exemple, qui pointe alors vers `euk.stape.io`.
+En ajoutant une entrée CNAME depuis mon fournisseur de domaine, je peux associer un sous-domaine (tracking.guillaumebielli.fr) à un service externe, comme un serveur de tracking Stape par exemple, qui pointe alors vers `euk.stape.io`.
 
 Si le domaine de l'entrée CNAME (stape.io) est différent du domaine principal (guillaumebielli.fr), alors le cookie sera limité à 7 jours.
 
@@ -157,30 +157,30 @@ Si le domaine de l'entrée CNAME (stape.io) est différent du domaine principal 
 
 Depuis quelques années, le fingerprinting, bien que moins précis que le dépôt de cookie, s'érige en alternative intéressante pour certains outils analytiques ou publicitaires.
 
-Le fingerprinting consiste à collecter diverses informations — telles que les caractéristiques techniques d'un appareil ou encore les caractéristiques et paramètres du navigateur utilisé afin d'établir une empreinte unique permettant in fine d'identifier un utilisateur.
+Le fingerprinting consiste à collecter diverses informations — telles que les caractéristiques techniques d'un appareil ou encore les caractéristiques et paramètres du navigateur utilisé, afin d'établir une empreinte unique permettant in fine d'identifier un utilisateur.
 
 C'est pour cette raison que **Safari a mis en place des protections anti-fingerprinting** qui rendent l'identification des utilisateurs plus difficile que sur d'autres navigateurs, je pense notamment à :
 
 - Un accès limité aux web APIs pour éviter la collecte à des fins d'identification
-- Le retrait de certaines fonctionnalités, comme le `Do Not Track`, qui comble de l'ironie, finissait par être utilisé dans le cadre du fingerprinting.
+- Le retrait de certaines fonctionnalités, comme le `Do Not Track`, qui, comble de l'ironie, finissait par être utilisé dans le cadre du fingerprinting.
 
-## Limitation 6 : les navigation privée et les sessions éphémères
+## Limitation 6 : les navigations privées et les sessions éphémères
 
 Bien que moins nombreuses et non directement liées à ITP, **les navigations privées de Safari sont particulièrement restrictives**. Elles fonctionnent avec des sessions éphémères, ce qui a deux implications majeures :
 
-- Lorsqu'un utilisateur navigue sur un site et décide de quitter le navigateur, les cookies et autres données stockées sont supprimées
-- lorsqu'un utilisateur change d'onglet, les cookies et autres données stockées ne sont partagés entre les onglets
+- Lorsqu'un utilisateur navigue sur un site et décide de quitter le navigateur, les cookies et autres données stockées sont supprimés
+- Lorsqu'un utilisateur change d'onglet, les cookies et autres données stockées ne sont pas partagés entre les onglets
 
 ## Solutions et contournements à ITP ?
 
 Face à autant de restrictions, on peut imaginer deux solutions :
 
-- **La première solution consiste à ... ne rien faire**. Rappelons que l'intention première de Webkit est louable, elle cherche à **protéger les utilisateurs et de respecter leur vie privée**. Pour autant, il faut avoir conscience des impacts que cela peut avoir d'un point de vue analytique et publicitaire.
+- **La première solution consiste à ... ne rien faire**. Rappelons que l'intention première de Webkit est louable, elle cherche à **protéger les utilisateurs et à respecter leur vie privée**. Pour autant, il faut avoir conscience des impacts que cela peut avoir d'un point de vue analytique et publicitaire.
 
 - **La deuxième solution consiste à mettre en place un tracking server-side**. Je prépare un article complet sur le sujet.
 
-Pour autant, sachez que si vous avez mis en place un tracking server-side, rien ne garantit pour autant que votre configuration est suffisamment robuste pour **contourner l'ensemble des restrictions ITP**.
+Pour autant, sachez que si vous avez mis en place un tracking server-side, rien ne garantit que votre configuration soit suffisamment robuste pour **contourner l'ensemble des restrictions ITP**.
 
-D'une part parce que **les règles ITP évoluent et le tracking aussi**, et d'autre part parce que le server-side n'est pas une solution magique, et qu'elle nécessite des configurations adaptées (gestion des cookies par le serveur, restoration de cookie ou mise en place d'un reverse-proxy par le biais d'un CDN).
+D'une part parce que **les règles ITP évoluent et le tracking aussi**, et d'autre part parce que le server-side n'est pas une solution magique, et qu'elle nécessite des configurations adaptées (gestion des cookies par le serveur, restauration de cookie ou mise en place d'un reverse-proxy par le biais d'un CDN).
 
 C'est sur ces belles paroles que je termine cet article, en espérant que ce dernier ait pu vous éclairer davantage sur les restrictions qui s'appliquent sur Safari, et plus largement sur les navigateurs utilisant Webkit (iOS et iPadOS).
