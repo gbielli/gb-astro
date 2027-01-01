@@ -159,3 +159,47 @@ const components = {
     </div>
   </main>
 </Layout>
+
+<script>
+  // Bandeau en haut de chaque bloc de code de l'article : le langage à gauche, un bouton Copier à droite.
+  // Le bloc est enveloppé dans un conteneur pour que le bandeau reste en place quand on fait défiler le code.
+  const COPY_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const CHECK_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const LANG_LABELS: Record<string, string> = { text: 'Texte', plaintext: 'Texte', js: 'JavaScript', javascript: 'JavaScript', sql: 'SQL', json: 'JSON', html: 'HTML', css: 'CSS', bash: 'Terminal', sh: 'Terminal' };
+
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.replaceWith(wrap);
+
+    const bar = document.createElement('div');
+    bar.className = 'code-bar';
+    const lang = pre.dataset.language ?? '';
+    const name = document.createElement('span');
+    name.textContent = LANG_LABELS[lang] ?? lang;
+    bar.appendChild(name);
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-copy';
+    const setState = (icon: string, text: string) => (button.innerHTML = `${icon}<span>${text}</span>`);
+    setState(COPY_ICON, 'Copier');
+    bar.appendChild(button);
+
+    wrap.append(bar, pre);
+
+    let timer: ReturnType<typeof setTimeout>;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        setState(CHECK_ICON, 'Copié');
+      } catch {
+        setState(COPY_ICON, 'Échec de la copie');
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => setState(COPY_ICON, 'Copier'), 2000);
+    });
+  });
+</script>
