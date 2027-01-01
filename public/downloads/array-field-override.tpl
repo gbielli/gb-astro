@@ -45,8 +45,8 @@ ___TEMPLATE_PARAMETERS___
     "name": "newValue",
     "displayName": "newValue",
     "simpleValueType": true,
-    "help": "Pattern for the new value. Use {field_name} to inject the value of any field from the current object. Mix static text and dynamic parts freely. Example: shopify_FR_{item_variant_id}_{item_id}",
-    "valueHint": "shopify_FR_{item_variant_id}_{item_id}"
+    "help": "Pattern for the new value. Use {field_name} to inject the value of any field from the current object. Mix static text and dynamic parts freely. Example: shopify_FR_{item_id}_{item_variant_id}",
+    "valueHint": "shopify_FR_{item_id}_{item_variant_id}"
   },
   {
     "type": "TEXT",
@@ -100,6 +100,8 @@ function buildValue(pattern, obj) {
   var result = pattern;
   var entries = Object.entries(obj);
   for (var i = 0; i < entries.length; i++) {
+    // Champ vide ou null : on laisse le placeholder pour déclencher la valeur de repli
+    if (!hasValue(entries[i][1])) continue;
     result = result.split('{' + entries[i][0] + '}').join(makeString(entries[i][1]));
   }
   // Placeholder non résolu → échec
